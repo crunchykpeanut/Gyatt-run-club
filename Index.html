@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyatt Run Club — Faridabad Runs Sundays</title>
+<meta name="description" content="Join Faridabad's most energy-charged running crew. Every Sunday morning. All paces welcome. Free. Sign up on WhatsApp.">
+<meta name="theme-color" content="#181818">
+<!-- Open Graph (WhatsApp / Instagram link previews) -->
+<meta property="og:title" content="Gyatt Run Club — Faridabad Runs Sundays">
+<meta property="og:description" content="Join Faridabad's most energy-charged running crew. Every Sunday. Free. All paces welcome.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://placehold.co/1200x630/181818/E8272A?text=GYATT+RUN+CLUB">
+<meta name="twitter:card" content="summary_large_image">
+<!-- DNS prefetch for WhatsApp deep-links -->
+<link rel="dns-prefetch" href="https://wa.me">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────────
+   TOKENS
+───────────────────────────────────────────────────────── */
+:root {
+  --red:        #E8272A;
+  --red-dim:    #C0171A;
+  --bg:         #181818;
+  --surface:    #202020;
+  --lift:       #282828;
+  --line:       rgba(255,255,255,.08);
+  --ink:        #EDE9E3;
+  --muted:      #888888;
+  --nav-h:      64px;
+  --ease:       cubic-bezier(.22,1,.36,1);
+  --ease-in:    cubic-bezier(.55,0,1,.45);
+  --dur-fast:   .22s;
+  --dur-med:    .46s;
+  --dur-slow:   .72s;
+  --space-xs:   8px;
+  --space-s:    16px;
+  --space-m:    32px;
+  --space-l:    56px;
+  --space-xl:   96px;
+  --space-2xl:  140px;
+  --max-w:      1240px;
+}
+
+/* ─────────────────────────────────────────────────────────
+   RESET
+───────────────────────────────────────────────────────── */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { font-size:16px; }
+body {
+  font-family:'DM Sans',sans-serif;
+  font-weight:300;
+  background:var(--bg);
+  color:var(--ink);
+  overflow-x:hidden;
+  cursor:none;
+  opacity:0;
+  transition:opacity .4s;
+}
+body.ready { opacity:1; }
+a  { color:inherit; text-decoration:none; }
+ul { list-style:none; }
+img { display:block; max-width:100%; }
+button { border:none; background:none; font-family:inherit; cursor:none; }
+
+/* ─────────────────────────────────────────────────────────
+   CURSOR
+───────────────────────────────────────────────────────── */
+#cursor-dot {
+  position:fixed; z-index:9999;
+  width:8px; height:8px;
+  background:var(--red); border-radius:50%;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:width var(--dur-fast) var(--ease),
+             height var(--dur-fast) var(--ease),
+             opacity .2s;
+}
+#cursor-ring {
+  position:fixed; z-index:9998;
+  width:36px; height:36px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:50%;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:width var(--dur-med) var(--ease),
+             height var(--dur-med) var(--ease),
+             border-color .3s, opacity .3s;
+}
+body.hov #cursor-dot  { width:4px; height:4px; }
+body.hov #cursor-ring { width:52px; height:52px; border-color:var(--red); }
+@media(hover:none),  (max-width:768px) { #cursor-dot,#cursor-ring { display:none; } }
+
+/* ─────────────────────────────────────────────────────────
+   SCROLL PROGRESS
+───────────────────────────────────────────────────────── */
+#prog {
+  position:fixed; top:0; left:0; height:2px;
+  background:var(--red); width:0;
+  z-index:9990; pointer-events:none;
+  transition:width .08s linear;
+}
+
+/* ─────────────────────────────────────────────────────────
+   LOADER — Imports-style: white bg, rotating barcode shoe
+   Reference: frame_0030 (Automobiles card), frame_0070 (3-layer system)
+───────────────────────────────────────────────────────── */
+#loader {
+  position:fixed; inset:0; z-index:9980;
+  background:#f5f4f2;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:0;
+  transition:transform .9s var(--ease-in);
+  overflow:hidden;
+}
+#loader.gone { transform:translateY(-100%); }
+
+/* Top label — "Imports" like frame_0030 */
+.ld-label {
+  position:absolute; top:28px; left:36px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:11px; font-weight:700;
+  letter-spacing:.2em; text-transform:uppercase;
+  color:#2e2e2e; opacity:0;
+  transition:opacity .4s .1s;
+}
+#loader.loaded .ld-label { opacity:1; }
+
+/* Category tag — "Running footwear" */
+.ld-cat {
+  position:absolute; top:28px; right:36px;
+  font-size:11px; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase;
+  color:#9a9a9a; opacity:0;
+  transition:opacity .4s .15s;
+}
+#loader.loaded .ld-cat { opacity:1; }
+
+/* The shoe canvas card — white card, centered */
+#loader-canvas-wrap {
+  position:relative;
+  width:min(480px, 90vw);
+  aspect-ratio:1.6/1;
+  background:#fff;
+  border:1px solid rgba(0,0,0,.08);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0;
+  transform:translateY(16px);
+  transition:opacity .5s .1s var(--ease), transform .5s .1s var(--ease);
+}
+#loader.loaded #loader-canvas-wrap { opacity:1; transform:none; }
+#loader-canvas {
+  display:block;
+  width:100%; height:100%;
+}
+
+/* Bottom strip — progress bar as barcode wipe */
+.ld-bottom {
+  margin-top:28px;
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  opacity:0; transition:opacity .4s .3s;
+}
+#loader.loaded .ld-bottom { opacity:1; }
+.ld-progress-track {
+  width:min(480px,90vw); height:2px;
+  background:rgba(0,0,0,.08);
+  overflow:hidden;
+}
+.ld-progress-fill {
+  height:100%; width:0; background:var(--red);
+  transition:width .1s linear;
+}
+.ld-pct {
+  font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+  color:#9a9a9a;
+}
+/* SRT barcode mark at bottom of card — like frame_0015 */
+.ld-srt {
+  position:absolute; bottom:14px; left:50%;
+  transform:translateX(-50%);
+  display:flex; align-items:flex-end; gap:8px;
+}
+.ld-srt-letter {
+  display:flex; align-items:flex-end; gap:1.5px; height:14px;
+}
+.ld-srt-letter span { width:2px; background:rgba(232,39,42,.4); display:block; }
+
+/* ─────────────────────────────────────────────────────────
+   PAGE WIPE — barcode transition
+───────────────────────────────────────────────────────── */
+#wipe {
+  position:fixed; inset:0; z-index:9970;
+  display:flex; pointer-events:none;
+  visibility:hidden;
+}
+#wipe.in, #wipe.out { visibility:visible; }
+.wipe-bar {
+  flex:1; background:var(--red);
+  transform:scaleY(0); transform-origin:bottom;
+  transition:transform .26s var(--ease-in);
+  will-change:transform;
+}
+.wipe-bar:nth-child(even) { background:var(--red-dim); }
+#wipe.in  .wipe-bar { transform:scaleY(1); }
+#wipe.out .wipe-bar { transform:scaleY(0); transform-origin:top; }
+
+/* ─────────────────────────────────────────────────────────
+   NAV
+───────────────────────────────────────────────────────── */
+#nav {
+  position:fixed; top:0; left:0; right:0;
+  height:var(--nav-h); z-index:9900;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 48px;
+  background:rgba(24,24,24,.92);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+  opacity:0; pointer-events:none;
+  transition:opacity var(--dur-slow) var(--ease);
+}
+#nav.live { opacity:1; pointer-events:auto; }
+.nav-logo {
+  display:flex; align-items:center; gap:10px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:20px; font-weight:800;
+  letter-spacing:-.02em; color:var(--red);
+  cursor:pointer;
+}
+.nav-bc {
+  display:flex; align-items:flex-end;
+  gap:1.5px; height:16px;
+}
+.nav-bc span {
+  display:block; width:2.5px;
+  background:var(--red);
+  animation:bc-pulse 2s ease-in-out infinite;
+}
+.nav-bc span:nth-child(1){height:55%;animation-delay:0s}
+.nav-bc span:nth-child(2){height:100%;animation-delay:.1s}
+.nav-bc span:nth-child(3){height:70%;animation-delay:.2s}
+.nav-bc span:nth-child(4){height:40%;animation-delay:.15s}
+.nav-bc span:nth-child(5){height:88%;animation-delay:.05s}
+@keyframes bc-pulse { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(.5)} }
+.nav-links { display:flex; align-items:center; gap:36px; list-style:none; }
+.nav-link {
+  font-size:10px; font-weight:600;
+  letter-spacing:.16em; text-transform:uppercase;
+  color:rgba(237,233,227,.4);
+  position:relative; padding:4px 0;
+  cursor:pointer;
+  transition:color var(--dur-fast);
+}
+.nav-link::after {
+  content:''; position:absolute; bottom:-2px; left:0; right:0;
+  height:1.5px; background:var(--red);
+  transform:scaleX(0); transform-origin:left;
+  transition:transform var(--dur-med) var(--ease);
+}
+.nav-link:hover, .nav-link.on { color:var(--ink); }
+.nav-link.on::after, .nav-link:hover::after { transform:scaleX(1); }
+.nav-cta {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:10px; font-weight:700;
+  letter-spacing:.12em; text-transform:uppercase;
+  padding:11px 22px;
+  background:var(--red); color:#fff;
+  cursor:pointer;
+  transition:background var(--dur-fast);
+}
+.nav-cta:hover { background:var(--red-dim); }
+.nav-burger { display:none; flex-direction:column; gap:5px; padding:8px; cursor:pointer; }
+.nav-burger span { display:block; width:22px; height:1.5px; background:var(--ink); transition:all .3s var(--ease); }
+.nav-burger.open span:nth-child(1) { transform:rotate(45deg) translate(4px,5px); }
+.nav-burger.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
+.nav-burger.open span:nth-child(3) { transform:rotate(-45deg) translate(4px,-5px); }
+@media(max-width:860px){
+  #nav { padding:0 24px; }
+  .nav-links {
+    display:none; flex-direction:column; gap:20px;
+    position:fixed; top:var(--nav-h); left:0; right:0;
+    background:rgba(18,18,18,.97);
+    backdrop-filter:blur(20px);
+    padding:28px 24px;
+    border-bottom:1px solid var(--line);
+  }
+  .nav-links.open { display:flex; }
+  .nav-burger { display:flex; }
+  .nav-cta { display:none; }
+}
+
+/* ─────────────────────────────────────────────────────────
+   PAGE SYSTEM
+───────────────────────────────────────────────────────── */
+.page { display:none; padding-top:var(--nav-h); }
+.page.active { display:block; }
+.page.active.anim { animation:pg-in .38s var(--ease) both; }
+@keyframes pg-in { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+@media(max-width:768px) { .page { padding-bottom:80px; } }
+
+/* ─────────────────────────────────────────────────────────
+   REVEAL SYSTEM — single unified pattern
+   Elements with [data-r] animate in when they enter viewport.
+   No classes, no JS-added inline styles, no conflicts.
+───────────────────────────────────────────────────────── */
+[data-r] {
+  opacity:0;
+  transform:translateY(20px);
+  transition:opacity var(--dur-slow) var(--ease),
+             transform var(--dur-slow) var(--ease);
+}
+[data-r].revealed {
+  opacity:1;
+  transform:none;
+}
+[data-r][data-d="1"] { transition-delay:.08s; }
+[data-r][data-d="2"] { transition-delay:.16s; }
+[data-r][data-d="3"] { transition-delay:.24s; }
+[data-r][data-d="4"] { transition-delay:.32s; }
+[data-r][data-d="5"] { transition-delay:.40s; }
+/* Hero elements are revealed by loader via JS — no CSS override needed */
+
+/* ─────────────────────────────────────────────────────────
+   LAYOUT HELPERS
+───────────────────────────────────────────────────────── */
+.wrap { max-width:var(--max-w); margin:0 auto; padding:0 48px; }
+.pad  { padding:var(--space-xl) 0; }
+.pad-s{ padding:var(--space-l) 0; }
+@media(max-width:768px){
+  .wrap { padding:0 24px; }
+  .pad  { padding:var(--space-l) 0; }
+  .pad-s{ padding:var(--space-m) 0; }
+}
+.eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:10px; font-weight:700;
+  letter-spacing:.22em; text-transform:uppercase;
+  color:var(--red); margin-bottom:16px;
+}
+.eyebrow::before { content:''; width:18px; height:1.5px; background:var(--red); }
+.disp {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:800; letter-spacing:-.03em; line-height:.93;
+}
+.disp-lg {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700; letter-spacing:-.025em; line-height:.95;
+}
+
+/* ─────────────────────────────────────────────────────────
+   BUTTONS
+───────────────────────────────────────────────────────── */
+.btn {
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:11px; font-weight:700;
+  letter-spacing:.12em; text-transform:uppercase;
+  padding:14px 26px; cursor:pointer;
+  transition:background var(--dur-fast),
+             color var(--dur-fast),
+             transform var(--dur-fast),
+             border-color var(--dur-fast);
+}
+.btn svg { transition:transform var(--dur-med) var(--ease); }
+.btn:hover svg { transform:translateX(4px); }
+.btn-red { background:var(--red); color:#fff; }
+.btn-red:hover { background:var(--red-dim); }
+.btn-ghost {
+  background:transparent; color:var(--ink);
+  border:1px solid rgba(237,233,227,.25);
+}
+.btn-ghost:hover { background:rgba(237,233,227,.07); border-color:rgba(237,233,227,.4); }
+.btn-ghost-wt {
+  background:transparent; color:#fff;
+  border:1px solid rgba(255,255,255,.35);
+}
+.btn-ghost-wt:hover { background:rgba(255,255,255,.9); color:#181818; }
+.btn-wa { background:#25D366; color:#fff; }
+.btn-wa:hover { background:#1db954; }
+.btn:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
+
+/* ─────────────────────────────────────────────────────────
+   SOUND TOGGLE
+───────────────────────────────────────────────────────── */
+#snd {
+  position:fixed; bottom:24px; right:24px; z-index:9800;
+  width:44px; height:44px;
+  background:rgba(24,24,24,.85); border:1px solid var(--line);
+  backdrop-filter:blur(12px);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  transition:background var(--dur-fast), border-color var(--dur-fast);
+}
+#snd:hover { border-color:var(--red); }
+#snd .on, #snd .off { position:absolute; transition:opacity .2s; }
+#snd.muted .on  { opacity:0; }
+#snd:not(.muted) .off { opacity:0; }
+@media(max-width:768px){ #snd { bottom:80px; right:16px; } }
+
+/* Float WA mobile */
+#float-wa {
+  display:none; position:fixed; bottom:20px; left:50%;
+  transform:translateX(-50%); z-index:9800;
+  background:#25D366; color:#fff;
+  padding:13px 22px; gap:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:12px; font-weight:700;
+  letter-spacing:.08em; text-transform:uppercase;
+  white-space:nowrap; text-decoration:none;
+  align-items:center;
+  box-shadow:0 4px 24px rgba(37,211,102,.35);
+}
+@media(max-width:768px){ #float-wa { display:flex; } }
+
+/* ─────────────────────────────────────────────────────────
+   GENERATIVE BARCODE HELPER
+───────────────────────────────────────────────────────── */
+.bc-bg {
+  position:absolute; inset:0;
+  display:flex; align-items:flex-end;
+  gap:2px; padding:0 2px;
+  pointer-events:none; overflow:hidden;
+}
+.bc-bg span {
+  flex:1; min-width:1px; height:100%;
+}
+
+/* ─────────────────────────────────────────────────────────
+   TICKER
+───────────────────────────────────────────────────────── */
+.ticker { overflow:hidden; padding:13px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.ticker-track { display:flex; width:max-content; animation:tick 30s linear infinite; }
+.ticker-track:hover { animation-play-state:paused; }
+.ticker-item {
+  display:flex; align-items:center; gap:24px;
+  padding:0 24px; white-space:nowrap;
+  font-size:11px; font-weight:700;
+  letter-spacing:.16em; text-transform:uppercase;
+  color:rgba(237,233,227,.22);
+}
+.ticker-dot { color:var(--red); }
+@keyframes tick { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ─────────────────────────────────────────────────────────
+   SCARCITY BAR
+───────────────────────────────────────────────────────── */
+.scarcity {
+  margin-top:28px; padding:18px 22px;
+  background:var(--surface); border:1px solid var(--line);
+  border-left:3px solid var(--red);
+  max-width:320px;
+}
+.sc-row { display:flex; align-items:baseline; gap:6px; margin-bottom:6px; }
+.sc-n {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:30px; font-weight:800; color:var(--red); line-height:1;
+}
+.sc-of { font-size:13px; color:var(--muted); }
+.sc-label { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--red); margin-bottom:10px; }
+.sc-track { height:2px; background:rgba(255,255,255,.1); overflow:hidden; }
+.sc-fill { height:100%; width:0; background:var(--red); transition:width 1.4s var(--ease) .3s; }
+.scarcity.in .sc-fill { width:73%; }
+
+/* ─────────────────────────────────────────────────────────
+   HOME — HERO
+───────────────────────────────────────────────────────── */
+.hero {
+  display:grid; grid-template-columns:1fr 1fr;
+  min-height:calc(100vh - var(--nav-h));
+}
+@media(max-width:900px){ .hero { grid-template-columns:1fr; } }
+
+.hero-l {
+  padding:72px 48px 64px;
+  display:flex; flex-direction:column;
+  justify-content:space-between; gap:32px;
+}
+@media(max-width:768px){ .hero-l { padding:48px 24px; } }
+
+.hero-tag {
+  font-size:10px; font-weight:700;
+  letter-spacing:.22em; text-transform:uppercase;
+  color:var(--muted);
+  display:flex; align-items:center; gap:10px;
+}
+.hero-tag::before { content:''; width:28px; height:1.5px; background:var(--red); }
+.hero-title { font-size:clamp(72px,10vw,140px); color:var(--ink); }
+.hero-title span { color:var(--red); }
+.hero-sub {
+  font-size:16px; color:rgba(237,233,227,.6);
+  line-height:1.7; max-width:360px; margin:24px 0 32px;
+}
+.hero-actions { display:flex; gap:12px; flex-wrap:wrap; }
+
+.hero-stats {
+  display:flex; border-top:1px solid var(--line); margin-top:8px;
+}
+.h-stat { flex:1; padding:22px 0; border-right:1px solid var(--line); }
+.h-stat:last-child { border-right:none; }
+.h-stat:not(:first-child) { padding-left:24px; }
+.h-stat-n {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:36px; font-weight:800;
+  color:var(--ink); letter-spacing:-.03em; line-height:1;
+}
+.h-stat-l {
+  font-size:10px; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase;
+  color:var(--muted); margin-top:5px;
+}
+
+/* Hero right — animated barcode panel */
+.hero-r {
+  background:var(--red); position:relative;
+  overflow:hidden; display:flex; flex-direction:column;
+  justify-content:flex-end; padding:48px;
+  min-height:500px;
+}
+@media(max-width:900px){ .hero-r { min-height:360px; padding:36px 24px; } }
+.hero-r canvas {
+  position:absolute; inset:0; width:100%; height:100%;
+  display:block; z-index:1; pointer-events:none;
+  opacity:1;
+}
+/* Dark gradient at bottom so text is always readable */
+.hero-r::after {
+  content:''; position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:linear-gradient(to top,
+    rgba(200,10,10,.92) 0%,
+    rgba(200,10,10,.75) 28%,
+    rgba(200,10,10,.25) 60%,
+    transparent 100%);
+}
+.hero-r-text { position:relative; z-index:3; }
+.hero-r-text h2 {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:clamp(22px,3.2vw,40px); font-weight:800;
+  line-height:1.1; letter-spacing:-.025em;
+  color:#fff; margin-bottom:12px;
+  text-shadow:0 1px 12px rgba(180,0,0,.6);
+}
+.hero-r-text p {
+  font-size:14px; color:rgba(255,255,255,.85);
+  line-height:1.7; max-width:300px;
+  text-shadow:0 1px 8px rgba(180,0,0,.5);
+}
+
+/* Countdown strip */
+.cd-strip {
+  background:#111; padding:16px 48px;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:20px; flex-wrap:wrap;
+  border-bottom:2px solid var(--red);
+}
+@media(max-width:768px){ .cd-strip { padding:14px 24px; } }
+.cd-label { font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.3); }
+.cd-nums { display:flex; align-items:center; gap:10px; }
+.cd-unit { display:flex; align-items:baseline; gap:3px; }
+.cd-n {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:26px; font-weight:800;
+  color:var(--red); letter-spacing:-.02em; line-height:1;
+  transition:opacity .1s;
+}
+.cd-n.flip { opacity:0; }
+.cd-u { font-size:10px; color:rgba(255,255,255,.28); letter-spacing:.1em; text-transform:uppercase; }
+.cd-sep { font-size:18px; color:rgba(255,255,255,.15); }
+.cd-sub { font-size:11px; color:rgba(255,255,255,.28); letter-spacing:.06em; }
+@media(max-width:600px){ .cd-sub { display:none; } }
+
+/* Feature grid */
+.feat-grid {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--line); border-left:1px solid var(--line);
+}
+@media(max-width:768px){ .feat-grid { grid-template-columns:1fr; } }
+.feat-card {
+  padding:52px 40px;
+  border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+  background:var(--bg); position:relative; overflow:hidden;
+  transition:background var(--dur-med);
+}
+.feat-card:hover { background:var(--surface); }
+@media(max-width:768px){ .feat-card { padding:40px 24px; } }
+.feat-bc { display:flex; align-items:flex-end; gap:1.5px; height:36px; margin-bottom:24px; opacity:.2; transition:opacity var(--dur-med); }
+.feat-card:hover .feat-bc { opacity:1; }
+.feat-bc .b { background:var(--red); width:3px; height:60%; }
+.feat-n { font-family:'Plus Jakarta Sans',sans-serif; font-size:68px; font-weight:800; line-height:1; letter-spacing:-.04em; color:var(--red); margin-bottom:14px; }
+.feat-label { font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:700; margin-bottom:8px; }
+.feat-body { font-size:14px; color:rgba(237,233,227,.5); line-height:1.7; }
+
+/* Manifesto */
+.manifesto {
+  background:var(--red); padding:var(--space-2xl) 48px;
+  position:relative; overflow:hidden; text-align:center;
+}
+@media(max-width:768px){ .manifesto { padding:var(--space-xl) 24px; } }
+.manifesto-text {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:clamp(36px,6vw,78px);
+  font-weight:800; line-height:.96;
+  letter-spacing:-.03em; color:#fff;
+  max-width:960px; margin:0 auto 36px; position:relative; z-index:2;
+}
+.manifesto > .btn { position:relative; z-index:2; }
+
+/* Testimonials */
+.testi-grid {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:1px; background:rgba(255,255,255,.05); margin-top:48px;
+}
+@media(max-width:768px){ .testi-grid { grid-template-columns:1fr; } }
+.testi-card {
+  background:var(--surface); padding:36px 32px;
+  transition:background var(--dur-med);
+}
+.testi-card:hover { background:var(--lift); }
+.testi-bar { width:0; height:2px; background:var(--red); margin-bottom:18px; transition:width var(--dur-slow) var(--ease); }
+.testi-card.revealed .testi-bar { width:28px; }
+.testi-q { font-size:14px; color:rgba(237,233,227,.58); line-height:1.8; margin-bottom:20px; }
+.testi-name { font-family:'Plus Jakarta Sans',sans-serif; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.testi-meta { font-size:11px; color:var(--muted); margin-top:2px; letter-spacing:.04em; }
+
+/* Crew preview */
+.crew-grid {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--line); border-left:1px solid var(--line);
+}
+@media(max-width:768px){ .crew-grid { grid-template-columns:1fr; } }
+.crew-card {
+  padding:52px 36px; position:relative; overflow:hidden;
+  border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+  background:var(--surface); cursor:pointer;
+}
+@media(max-width:768px){ .crew-card { padding:40px 24px; } }
+.crew-card::before {
+  content:''; position:absolute; inset:0;
+  background:var(--red); transform:scaleX(0); transform-origin:left;
+  transition:transform var(--dur-med) var(--ease-in); z-index:0;
+}
+.crew-card-bc { position:absolute; inset:0; display:flex; align-items:stretch; gap:2px; padding:0 2px; z-index:1; pointer-events:none; opacity:0; transition:opacity var(--dur-med); overflow:hidden; }
+.crew-card-bc span { flex:1; background:rgba(255,255,255,.06); min-width:1px; height:100%; }
+.crew-card-body { position:relative; z-index:2; }
+.crew-card:hover::before { transform:scaleX(1); }
+.crew-card:hover .crew-card-bc { opacity:1; }
+.crew-name {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:60px; font-weight:800;
+  letter-spacing:-.04em; line-height:.96;
+  color:var(--ink); margin-bottom:10px;
+  transition:color var(--dur-med);
+}
+.crew-card:hover .crew-name { color:#fff; }
+.crew-vibe {
+  font-size:10px; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+  color:rgba(237,233,227,.35); margin-bottom:8px;
+  transition:color var(--dur-med);
+}
+.crew-card:hover .crew-vibe { color:rgba(255,255,255,.55); }
+.crew-desc {
+  font-size:13px; color:rgba(237,233,227,.42); line-height:1.7;
+  transition:color var(--dur-med);
+}
+.crew-card:hover .crew-desc { color:rgba(255,255,255,.8); }
+.crew-arrow {
+  position:absolute; bottom:28px; right:28px; font-size:20px;
+  color:#fff; opacity:0; transform:translateX(-8px);
+  transition:opacity var(--dur-med), transform var(--dur-med) var(--ease); z-index:2;
+}
+.crew-card:hover .crew-arrow { opacity:1; transform:none; }
+
+/* FAQ */
+.faq-list { border-top:1px solid var(--line); }
+.faq-item { border-bottom:1px solid var(--line); }
+.faq-q {
+  width:100%; text-align:left; padding:22px 0;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:15px; font-weight:600; color:var(--ink);
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  cursor:pointer; min-height:44px;
+  transition:color var(--dur-fast);
+}
+.faq-q:hover { color:var(--red); }
+.faq-q.open { color:var(--red); }
+.faq-icon {
+  width:24px; height:24px; flex-shrink:0;
+  border:1.5px solid rgba(255,255,255,.15);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; color:var(--muted);
+  transition:transform var(--dur-med) var(--ease), border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
+}
+.faq-q.open .faq-icon { transform:rotate(45deg); border-color:var(--red); background:var(--red); color:#fff; }
+.faq-body {
+  max-height:0; overflow:hidden;
+  font-size:14px; color:rgba(237,233,227,.6); line-height:1.85;
+  transition:max-height .5s var(--ease), padding-bottom .4s var(--ease);
+}
+.faq-body.open { max-height:500px; padding-bottom:22px; }
+
+/* Billboard CTA */
+.billboard { display:grid; grid-template-columns:1fr 1.6fr; }
+@media(max-width:768px){ .billboard { grid-template-columns:1fr; } }
+.bb-l {
+  background:var(--lift); padding:64px 52px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  border-right:1px solid var(--line);
+}
+@media(max-width:768px){ .bb-l { padding:48px 24px; border-right:none; border-bottom:1px solid var(--line); } }
+.bb-tagline { font-size:13px; color:rgba(237,233,227,.5); line-height:1.7; max-width:280px; }
+.bb-logo { font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:800; color:var(--red); }
+.bb-r {
+  background:var(--red); position:relative; overflow:hidden;
+  padding:64px 52px; display:flex; flex-direction:column; justify-content:space-between;
+}
+@media(max-width:768px){ .bb-r { padding:48px 24px; } }
+.bb-head {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:clamp(40px,6vw,78px); font-weight:800;
+  line-height:.93; letter-spacing:-.035em;
+  color:#fff; position:relative; z-index:2;
+}
+.bb-foot { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-top:28px; position:relative; z-index:2; }
+.bb-ghost { font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(48px,8vw,92px); font-weight:800; letter-spacing:-.04em; color:rgba(255,255,255,.13); line-height:1; }
+
+/* Data strip */
+.data-strip { border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.data-strip-inner { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:1px; background:rgba(255,255,255,.05); }
+@media(max-width:768px){ .data-strip-inner { grid-template-columns:1fr 1fr; }
+  .ds-cell { min-height:160px; } }
+.ds-cell {
+  background:var(--surface); padding:40px 36px;
+  transition:background var(--dur-med); position:relative; overflow:hidden;
+}
+.ds-cell:hover { background:var(--lift); }
+.ds-cell.red { background:var(--red); }
+.ds-cell.red:hover { background:var(--red-dim); }
+@media(max-width:768px){ .ds-cell { padding:28px 20px; } }
+.ds-label { font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+.ds-cell.red .ds-label { color:rgba(255,255,255,.55); }
+.ds-n { font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(44px,5.5vw,68px); font-weight:800; line-height:1; letter-spacing:-.04em; color:var(--ink); }
+.ds-cell.red .ds-n { color:#fff; }
+.ds-sub { font-size:12px; color:rgba(237,233,227,.48); margin-top:8px; line-height:1.55; }
+.ds-cell.red .ds-sub { color:rgba(255,255,255,.6); }
+.ds-chart { display:flex; align-items:flex-end; gap:3px; height:44px; margin-top:14px; }
+.ds-chart .b { flex:1; background:var(--red); border-radius:1px 1px 0 0; min-height:4px; height:60%; }
+.ds-cell.red .ds-chart .b { background:rgba(255,255,255,.45); }
+.ds-wave { display:flex; align-items:center; gap:2px; height:36px; margin-top:14px; }
+.ds-wave .b { flex:1; background:var(--red); border-radius:1px; height:60%; }
+
+/* ─────────────────────────────────────────────────────────
+   RUNS PAGE
+───────────────────────────────────────────────────────── */
+.page-hero {
+  padding:80px 0 72px; position:relative; overflow:hidden;
+}
+.page-hero.red { background:var(--red); }
+.page-hero.dark { background:#111; border-bottom:3px solid var(--red); }
+.page-hero .eyebrow { color:rgba(255,255,255,.55); }
+.page-hero .eyebrow::before { background:rgba(255,255,255,.55); }
+.page-hero h1 { color:#fff; }
+.page-hero p { color:rgba(255,255,255,.7); }
+.ph-bc { position:absolute; inset:0; display:flex; align-items:flex-end; gap:2px; padding:0 2px; opacity:.15; pointer-events:none; overflow:hidden; }
+.ph-bc span { flex:1; background:rgba(255,255,255,.7); min-width:1px; height:100%; }
+
+.crew-tabs { display:flex; border-bottom:2px solid rgba(255,255,255,.1); margin-top:56px; }
+.crew-tab {
+  flex:1; padding:18px 20px; text-align:center;
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; font-weight:700;
+  letter-spacing:.12em; text-transform:uppercase;
+  color:var(--muted); background:transparent; cursor:pointer;
+  border-bottom:2px solid transparent; margin-bottom:-2px;
+  transition:color var(--dur-fast), border-color var(--dur-fast);
+  min-height:44px;
+}
+.crew-tab.on { color:var(--red); border-color:var(--red); }
+.crew-tab:hover:not(.on) { color:var(--ink); }
+
+.crew-panels { position:relative; }
+.crew-panel { display:none; padding:56px 0; }
+.crew-panel.on { display:block; animation:pg-in .4s var(--ease) both; }
+.crew-detail { display:grid; grid-template-columns:1fr 1fr; gap:72px; align-items:start; }
+@media(max-width:768px){ .crew-detail { grid-template-columns:1fr; gap:36px; } }
+.crew-big {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:clamp(68px,12vw,136px); font-weight:800; line-height:.9; letter-spacing:-.04em;
+}
+.crew-rules { border-top:1px solid rgba(255,255,255,.1); }
+.rule-row { display:flex; align-items:flex-start; gap:16px; padding:18px 0; border-bottom:1px solid rgba(255,255,255,.07); }
+.rule-icon { font-size:17px; width:26px; flex-shrink:0; margin-top:2px; }
+.rule-text { font-size:14px; color:rgba(237,233,227,.52); line-height:1.7; }
+
+.schedule-block { border:1px solid var(--line); overflow:hidden; margin-top:56px; }
+.schedule-head { padding:18px 32px; background:#111; display:flex; align-items:center; justify-content:space-between; }
+.schedule-head-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); }
+.sched-row { display:grid; grid-template-columns:96px 1fr 1fr 1fr; padding:18px 32px; border-bottom:1px solid var(--line); align-items:center; transition:background var(--dur-fast); }
+.sched-row:last-child { border-bottom:none; }
+.sched-row:hover { background:rgba(255,255,255,.03); }
+@media(max-width:768px){ .sched-row { grid-template-columns:80px 1fr; } .sched-col-2,.sched-col-3 { display:none; } }
+.sched-day { font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:800; color:var(--red); }
+.sched-time { font-size:14px; color:var(--ink); font-weight:500; }
+.sched-detail { font-size:12px; color:var(--muted); }
+.sched-badge { display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:5px 10px; background:rgba(232,39,42,.1); color:var(--red); }
+.sched-badge::before { content:'■'; font-size:5px; animation:badge-pulse 2s ease-in-out infinite; }
+@keyframes badge-pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ─────────────────────────────────────────────────────────
+   SAFETY PAGE
+───────────────────────────────────────────────────────── */
+.emergency-box { background:rgba(232,39,42,.07); border:1px solid rgba(232,39,42,.2); border-left:3px solid var(--red); padding:36px 40px; margin-bottom:56px; }
+@media(max-width:768px){ .emergency-box { padding:24px; } }
+.eb-head { display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+.eb-pulse { width:8px; height:8px; background:var(--red); border-radius:50%; animation:pulse 1.3s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.7);opacity:.4} }
+.eb-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--red); }
+.eb-contacts { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+@media(max-width:768px){ .eb-contacts { grid-template-columns:1fr 1fr; } }
+.eb-label { font-size:10px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+.eb-num { font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; font-weight:800; line-height:1; }
+.eb-name { font-size:12px; color:var(--muted); margin-top:2px; }
+.eb-wa { display:inline-flex; align-items:center; gap:5px; margin-top:8px; font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#1db954; padding:5px 10px; border:1px solid rgba(29,185,84,.3); transition:background var(--dur-fast); }
+.eb-wa:hover { background:rgba(29,185,84,.08); }
+
+.route-bars { display:flex; flex-direction:column; gap:2px; }
+.route-bar { display:flex; align-items:center; height:60px; transition:transform var(--dur-med) var(--ease); }
+.route-bar:hover { transform:scaleX(1.003); }
+.rb-col { width:68px; height:100%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; font-weight:800; letter-spacing:.1em; color:#fff; }
+.rb-green .rb-col { background:#00C896; }
+.rb-amber .rb-col { background:#E8A800; }
+.rb-red   .rb-col { background:var(--red); }
+.rb-body { flex:1; padding:10px 24px; background:var(--surface); border:1px solid var(--line); border-left:none; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.rb-title { font-size:14px; font-weight:600; }
+.rb-desc  { font-size:12px; color:var(--muted); }
+
+.incident-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+@media(max-width:768px){ .incident-grid { grid-template-columns:1fr 1fr; } }
+.inc-card { padding:26px 20px; border-top:3px solid; background:var(--surface); transition:transform var(--dur-med) var(--ease), box-shadow var(--dur-med); }
+.inc-card:hover { transform:translateY(-3px); box-shadow:0 8px 30px rgba(0,0,0,.4); }
+.inc-1{border-color:#00A878} .inc-2{border-color:#C47A00} .inc-3{border-color:var(--red)} .inc-4{border-color:var(--ink)}
+.inc-level { font-family:'Plus Jakarta Sans',sans-serif; font-size:42px; font-weight:800; line-height:1; margin-bottom:6px; }
+.inc-1 .inc-level{color:#00A878} .inc-2 .inc-level{color:#C47A00} .inc-3 .inc-level{color:var(--red)} .inc-4 .inc-level{color:var(--ink)}
+.inc-name { font-size:13px; font-weight:700; margin-bottom:5px; }
+.inc-desc { font-size:12px; color:var(--muted); line-height:1.6; }
+.inc-time { margin-top:10px; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.inc-1 .inc-time{color:#00A878} .inc-2 .inc-time{color:#C47A00} .inc-3 .inc-time{color:var(--red)} .inc-4 .inc-time{color:var(--ink)}
+
+.pf-block { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); overflow:hidden; }
+@media(max-width:768px){ .pf-block { grid-template-columns:1fr; } }
+.pf-l { background:#111; padding:52px 40px; display:flex; flex-direction:column; justify-content:space-between; }
+.pf-role { font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--red); margin-bottom:8px; }
+.pf-name { font-family:'Plus Jakarta Sans',sans-serif; font-size:48px; font-weight:800; color:var(--ink); line-height:1; letter-spacing:-.03em; }
+.pf-desc { font-size:14px; color:rgba(237,233,227,.55); line-height:1.75; margin-top:16px; }
+.pf-r { padding:52px 40px; background:var(--surface); }
+.pf-bc { display:flex; align-items:flex-end; gap:1.5px; height:44px; margin-bottom:24px; overflow:hidden; }
+.pf-bc span { width:3px; background:var(--red); min-height:20%; }
+
+/* ─────────────────────────────────────────────────────────
+   RITUALS PAGE
+───────────────────────────────────────────────────────── */
+.sunday-split { display:grid; grid-template-columns:1fr 1fr; }
+@media(max-width:768px){ .sunday-split { grid-template-columns:1fr; } }
+.sun-now { padding:52px 48px; background:var(--red); border-right:1px solid rgba(255,255,255,.15); }
+@media(max-width:768px){ .sun-now { border-right:none; border-bottom:1px solid rgba(255,255,255,.15); padding:40px 24px; } }
+.sun-label { font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.55); margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+.sun-dot { width:6px; height:6px; border-radius:50%; background:#fff; animation:pulse 1.6s ease-in-out infinite; }
+.sun-emoji { font-size:44px; margin-bottom:10px; }
+.sun-name { font-family:'Plus Jakarta Sans',sans-serif; font-size:44px; font-weight:800; color:#fff; line-height:1; letter-spacing:-.02em; margin-bottom:8px; }
+.sun-desc { font-size:14px; color:rgba(255,255,255,.7); line-height:1.65; }
+.sun-next { padding:52px 48px; background:var(--red-dim); display:flex; flex-direction:column; justify-content:center; }
+@media(max-width:768px){ .sun-next { padding:40px 24px; } }
+.sun-next-label { font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.35); margin-bottom:14px; }
+.sun-next-name { font-family:'Plus Jakarta Sans',sans-serif; font-size:34px; font-weight:800; color:rgba(255,255,255,.28); letter-spacing:-.02em; }
+.sun-next-desc { font-size:13px; color:rgba(255,255,255,.25); margin-top:7px; }
+
+.rituals-grid { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); }
+@media(max-width:768px){ .rituals-grid { grid-template-columns:1fr; } }
+.ritual-card { background:var(--surface); padding:48px 36px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); position:relative; overflow:hidden; transition:background var(--dur-med); }
+.ritual-card:hover { background:var(--lift); }
+@media(max-width:768px){ .ritual-card { padding:36px 24px; } }
+.ri-ghost { position:absolute; top:16px; right:20px; font-family:'Plus Jakarta Sans',sans-serif; font-size:56px; font-weight:800; opacity:.04; line-height:1; }
+.ri-bar { width:0; height:2px; background:var(--red); margin-bottom:18px; transition:width var(--dur-slow) var(--ease) .1s; }
+.ritual-card.revealed .ri-bar { width:24px; }
+.ri-emoji { font-size:34px; margin-bottom:14px; }
+.ri-name { font-family:'Plus Jakarta Sans',sans-serif; font-size:21px; font-weight:800; letter-spacing:-.02em; margin-bottom:8px; }
+.ri-desc { font-size:13px; color:rgba(237,233,227,.5); line-height:1.7; }
+.ri-tag { margin-top:14px; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--red); }
+
+.ritual-principle { background:#111; padding:64px 48px; text-align:center; position:relative; overflow:hidden; }
+.ritual-principle p { font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(28px,5vw,52px); font-weight:800; line-height:1.1; letter-spacing:-.022em; color:var(--ink); position:relative; z-index:2; }
+
+/* ─────────────────────────────────────────────────────────
+   STORY PAGE
+───────────────────────────────────────────────────────── */
+.city-block { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); background:rgba(255,255,255,.03); gap:1px; }
+@media(max-width:768px){ .city-block { grid-template-columns:1fr; } }
+.city-l { padding:52px 40px; background:var(--surface); }
+.city-r { padding:52px 40px; background:var(--lift); }
+.city-n { font-family:'Plus Jakarta Sans',sans-serif; font-size:56px; font-weight:800; letter-spacing:-.04em; color:var(--red); line-height:1; }
+.city-label { font-size:12px; color:var(--muted); margin-top:3px; }
+.city-stat { margin-bottom:32px; }
+.city-stat:last-child { margin-bottom:0; }
+
+.founders-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+@media(max-width:768px){ .founders-grid { grid-template-columns:1fr; } }
+.founder-card { border-top:3px solid var(--red); background:var(--surface); overflow:hidden; transition:transform var(--dur-med) var(--ease), box-shadow var(--dur-med); }
+.founder-card:hover { transform:translateY(-3px); box-shadow:0 10px 34px rgba(0,0,0,.45); }
+.fc-head { padding:36px 36px 28px; background:var(--red); position:relative; overflow:hidden; }
+.fc-bc { position:absolute; inset:0; display:flex; align-items:flex-end; gap:1.5px; padding:0 2px; opacity:.14; pointer-events:none; }
+.fc-bc span { flex:1; background:#fff; min-width:1px; }
+.fc-initial { font-family:'Plus Jakarta Sans',sans-serif; font-size:68px; font-weight:800; color:#fff; line-height:1; letter-spacing:-.04em; position:relative; z-index:2; }
+.fc-body { padding:28px 36px 36px; }
+.fc-name { font-family:'Plus Jakarta Sans',sans-serif; font-size:21px; font-weight:800; margin-bottom:3px; }
+.fc-role { font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--red); margin-bottom:16px; }
+.fc-desc { font-size:14px; color:rgba(237,233,227,.52); line-height:1.8; margin-bottom:18px; }
+.fc-duties { display:flex; flex-direction:column; gap:5px; }
+.fc-duty { display:flex; align-items:flex-start; gap:8px; font-size:12px; color:var(--muted); }
+.fc-duty::before { content:'→'; color:var(--red); flex-shrink:0; font-weight:700; }
+
+.culture-grid { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); }
+@media(max-width:768px){ .culture-grid { grid-template-columns:1fr; } }
+.cc-item { padding:36px 28px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--surface); transition:background var(--dur-med); position:relative; }
+.cc-item:hover { background:var(--lift); }
+.cc-ghost { font-family:'Plus Jakarta Sans',sans-serif; font-size:42px; font-weight:800; opacity:.04; position:absolute; top:10px; right:14px; line-height:1; }
+.cc-bar { width:18px; height:2px; background:var(--red); margin-bottom:12px; }
+.cc-rule { font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; font-weight:800; letter-spacing:-.01em; margin-bottom:7px; line-height:1.1; }
+.cc-explain { font-size:13px; color:rgba(237,233,227,.5); line-height:1.7; }
+
+/* ─────────────────────────────────────────────────────────
+   JOIN PAGE
+───────────────────────────────────────────────────────── */
+.join-grid { display:grid; grid-template-columns:1fr 1fr; min-height:100vh; }
+@media(max-width:768px){ .join-grid { grid-template-columns:1fr; } }
+.join-l { background:#0d0d0d; padding:72px 52px; display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden; border-right:1px solid var(--line); }
+@media(max-width:768px){ .join-l { padding:48px 24px; min-height:auto; } }
+.join-eyebrow { font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:16px; position:relative; z-index:2; }
+.join-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(60px,9vw,96px); font-weight:800; line-height:.9; letter-spacing:-.04em; color:#fff; position:relative; z-index:2; }
+.join-sub { font-size:14px; color:rgba(255,255,255,.72); line-height:1.7; margin-top:20px; max-width:320px; position:relative; z-index:2; }
+.join-details { position:relative; z-index:2; }
+.join-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid rgba(255,255,255,.12); }
+.join-row-l { font-size:10px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:rgba(255,255,255,.4); }
+.join-row-v { font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:800; color:#fff; }
+.join-r { background:var(--surface); padding:72px 52px; display:flex; flex-direction:column; justify-content:center; }
+@media(max-width:768px){ .join-r { padding:40px 24px; } }
+.join-r h2 { font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; font-weight:800; letter-spacing:-.02em; margin-bottom:6px; }
+.join-r p { font-size:14px; color:var(--muted); margin-bottom:24px; line-height:1.65; }
+.wa-block { padding:22px 26px; background:rgba(37,211,102,.06); border:1px solid rgba(37,211,102,.2); border-left:3px solid #25D366; margin-bottom:24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.wa-block-text { font-size:13px; color:rgba(237,233,227,.58); line-height:1.5; max-width:240px; }
+.wa-block-text strong { color:var(--ink); display:block; margin-bottom:2px; font-weight:700; }
+.form-divider { display:flex; align-items:center; gap:12px; margin:22px 0 18px; font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(237,233,227,.2); }
+.form-divider::before,.form-divider::after { content:''; flex:1; height:1px; background:var(--line); }
+.form-group { margin-bottom:14px; }
+.form-label { display:block; font-size:10px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+.form-input, .form-select {
+  width:100%; padding:13px 16px;
+  background:var(--lift); border:1px solid var(--line);
+  color:var(--ink); font-family:'DM Sans',sans-serif; font-size:14px;
+  outline:none; min-height:44px;
+  transition:border-color var(--dur-fast), box-shadow var(--dur-fast);
+  color-scheme:dark;
+}
+.form-select { appearance:none; cursor:pointer; }
+.form-input:focus, .form-select:focus { border-color:var(--red); box-shadow:0 0 0 3px rgba(232,39,42,.1); }
+.form-input::placeholder { color:rgba(237,233,227,.2); }
+.form-note { font-size:12px; color:rgba(237,233,227,.35); margin-top:12px; line-height:1.6; }
+
+/* ─────────────────────────────────────────────────────────
+   FOOTER
+───────────────────────────────────────────────────────── */
+.footer { background:#111; padding:40px 48px; border-top:2px solid var(--red); }
+@media(max-width:768px){ .footer { padding:32px 24px; } }
+.footer-top { display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:22px; }
+.footer-logo { font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:800; color:var(--ink); }
+.footer-logo span { color:var(--red); }
+.footer-links { display:flex; gap:24px; flex-wrap:wrap; }
+.footer-link { font-size:11px; color:rgba(237,233,227,.32); letter-spacing:.1em; text-transform:uppercase; transition:color var(--dur-fast); min-height:44px; display:flex; align-items:center; cursor:pointer; }
+.footer-link:hover { color:var(--ink); }
+.footer-social { display:flex; gap:18px; }
+.footer-social-link { font-size:11px; font-weight:600; letter-spacing:.08em; color:rgba(237,233,227,.32); transition:color var(--dur-fast); display:flex; align-items:center; gap:5px; min-height:44px; }
+.footer-social-link:hover { color:var(--red); }
+.footer-bottom { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-top:18px; border-top:1px solid rgba(255,255,255,.07); }
+.footer-copy { font-size:12px; color:rgba(237,233,227,.22); }
+.footer-stat { font-size:12px; color:var(--red); font-weight:600; letter-spacing:.06em; }
+
+/* ─────────────────────────────────────────────────────────
+   IMPORTS SHOE SECTION
+───────────────────────────────────────────────────────── */
+.shoe-section {
+  display:grid; grid-template-columns:1fr 1.4fr;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  min-height:480px;
+}
+@media(max-width:860px){ .shoe-section { grid-template-columns:1fr; } }
+
+.shoe-left {
+  padding:64px 52px;
+  display:flex; flex-direction:column; justify-content:center;
+  border-right:1px solid var(--line);
+  background:var(--surface);
+}
+@media(max-width:768px){ .shoe-left { padding:48px 24px; border-right:none; border-bottom:1px solid var(--line); } }
+
+.shoe-cat {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:20px;
+}
+.shoe-cat-label {
+  font-size:10px; font-weight:700;
+  letter-spacing:.22em; text-transform:uppercase;
+  color:var(--red);
+}
+.shoe-cat-dot {
+  width:3px; height:3px; border-radius:50%;
+  background:var(--muted); flex-shrink:0;
+}
+.shoe-cat-sub {
+  font-size:10px; font-weight:700;
+  letter-spacing:.16em; text-transform:uppercase;
+  color:var(--muted);
+}
+.shoe-heading {
+  font-size:clamp(38px,5vw,64px);
+  margin-bottom:20px; line-height:.93;
+}
+.shoe-body {
+  font-size:15px; color:rgba(237,233,227,.55);
+  line-height:1.75; max-width:360px; margin-bottom:32px;
+}
+.shoe-right {
+  background:#f5f4f2;
+  position:relative; overflow:hidden;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:32px 32px 32px;
+  min-height:340px;
+}
+@media(max-width:768px){ .shoe-right { padding:28px 20px 28px; min-height:300px; } }
+#shoe-canvas {
+  display:block; max-width:560px;
+  width:100%;
+}
+/* ─────────────────────────────────────────────────────────
+   MOBILE FIXES
+───────────────────────────────────────────────────────── */
+@media(max-width:480px){
+  :root{ --nav-h:60px; }
+  .btn-wa, .btn-red { width:100%; justify-content:center; }
+}
+
+/* ─────────────────────────────────────────────────────────
+   WHATSAPP CHATBOT WIDGET
+───────────────────────────────────────────────────────── */
+#wa-chat-overlay {
+  position:fixed; inset:0; z-index:99999;
+  background:rgba(0,0,0,.72); backdrop-filter:blur(6px);
+  display:flex; align-items:flex-end; justify-content:center;
+  padding:0 0 24px;
+  opacity:0; pointer-events:none;
+  transition:opacity .3s var(--ease);
+}
+#wa-chat-overlay.open { opacity:1; pointer-events:all; }
+#wa-chat-box {
+  width:100%; max-width:440px; max-height:86vh;
+  background:#111; border:1px solid rgba(255,255,255,.1);
+  border-radius:18px 18px 4px 4px;
+  display:flex; flex-direction:column;
+  overflow:hidden;
+  transform:translateY(40px);
+  transition:transform .35s var(--ease);
+  box-shadow:0 32px 80px rgba(0,0,0,.7);
+}
+#wa-chat-overlay.open #wa-chat-box { transform:translateY(0); }
+.wc-header {
+  background:#0f0f0f; padding:16px 20px;
+  display:flex; align-items:center; gap:12px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  flex-shrink:0;
+}
+.wc-avatar {
+  width:40px; height:40px; border-radius:50%;
+  background:var(--red); display:flex; align-items:center;
+  justify-content:center; font-weight:800; font-size:14px;
+  color:#fff; flex-shrink:0;
+}
+.wc-name { font-weight:700; font-size:14px; color:var(--ink); }
+.wc-status { font-size:11px; color:#4ade80; font-weight:600; }
+.wc-close {
+  margin-left:auto; background:none; border:none;
+  color:var(--muted); cursor:pointer; padding:4px;
+  font-size:18px; line-height:1; transition:color .2s;
+}
+.wc-close:hover { color:var(--ink); }
+#wc-msgs {
+  flex:1; overflow-y:auto; padding:16px 16px 8px;
+  display:flex; flex-direction:column; gap:10px;
+  scroll-behavior:smooth;
+}
+#wc-msgs::-webkit-scrollbar { width:4px; }
+#wc-msgs::-webkit-scrollbar-track { background:transparent; }
+#wc-msgs::-webkit-scrollbar-thumb { background:rgba(255,255,255,.1); border-radius:2px; }
+.wc-msg {
+  max-width:84%; padding:10px 14px;
+  border-radius:14px; font-size:13px; line-height:1.55;
+  animation:wc-pop .22s var(--ease) both;
+}
+@keyframes wc-pop { from{opacity:0;transform:scale(.9) translateY(6px)} to{opacity:1;transform:none} }
+.wc-msg.bot { background:#1e1e1e; color:var(--ink); border-radius:4px 14px 14px 14px; align-self:flex-start; }
+.wc-msg.user { background:var(--red); color:#fff; border-radius:14px 4px 14px 14px; align-self:flex-end; }
+.wc-msg.typing { background:#1e1e1e; align-self:flex-start; border-radius:4px 14px 14px 14px; }
+.wc-dots { display:flex; gap:4px; padding:2px 0; }
+.wc-dots span { width:6px; height:6px; border-radius:50%; background:var(--muted); animation:wc-dot 1.2s ease-in-out infinite; }
+.wc-dots span:nth-child(2){animation-delay:.2s}
+.wc-dots span:nth-child(3){animation-delay:.4s}
+@keyframes wc-dot { 0%,80%,100%{transform:scale(.8);opacity:.4} 40%{transform:scale(1);opacity:1} }
+.wc-qr-wrap {
+  padding:10px 16px 6px; display:flex; flex-wrap:wrap; gap:7px;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.wc-qr {
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14);
+  color:var(--ink); font-size:12px; font-weight:600;
+  padding:7px 13px; border-radius:20px; cursor:pointer;
+  transition:background .18s,border-color .18s,color .18s;
+  white-space:nowrap;
+}
+.wc-qr:hover { background:var(--red); border-color:var(--red); color:#fff; }
+.wc-input-row {
+  display:flex; gap:8px; padding:10px 14px 14px;
+  border-top:1px solid rgba(255,255,255,.06); flex-shrink:0;
+}
+#wc-input {
+  flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+  color:var(--ink); border-radius:10px; padding:10px 14px;
+  font-size:13px; outline:none; font-family:inherit;
+  transition:border-color .2s;
+}
+#wc-input:focus { border-color:rgba(255,255,255,.28); }
+#wc-input::placeholder { color:var(--muted); }
+#wc-send {
+  background:var(--red); border:none; border-radius:10px;
+  width:40px; height:40px; display:flex; align-items:center;
+  justify-content:center; cursor:pointer; flex-shrink:0;
+  transition:background .18s;
+}
+#wc-send:hover { background:var(--red-dim); }
+.wc-form-row { margin:6px 0; }
+.wc-form-row label { display:block; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.wc-form-row input, .wc-form-row select {
+  width:100%; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
+  color:var(--ink); border-radius:8px; padding:9px 12px;
+  font-size:13px; font-family:inherit; outline:none;
+  transition:border-color .2s;
+}
+.wc-form-row input:focus, .wc-form-row select:focus { border-color:rgba(255,255,255,.3); }
+.wc-form-row select option { background:#222; }
+.wc-form-submit {
+  width:100%; margin-top:10px; background:#25D366; border:none;
+  border-radius:10px; color:#fff; font-size:13px; font-weight:700;
+  padding:11px; cursor:pointer; display:flex; align-items:center;
+  justify-content:center; gap:8px; transition:background .18s;
+}
+.wc-form-submit:hover { background:#1ab356; }
+</style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<div id="prog"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-label">Imports</div>
+  <div class="ld-cat">Running footwear</div>
+  <div id="loader-canvas-wrap">
+    <canvas id="loader-canvas"></canvas>
+    <!-- SRT barcode mark -->
+    <div class="ld-srt" id="ld-srt"></div>
+  </div>
+  <div class="ld-bottom">
+    <div class="ld-progress-track"><div class="ld-progress-fill" id="ld-fill"></div></div>
+    <div class="ld-pct" id="ld-pct">0%</div>
+  </div>
+</div>
+
+<!-- PAGE WIPE -->
+<div id="wipe"></div>
+
+<!-- SOUND -->
+<button id="snd" class="muted" aria-label="Toggle sound">
+  <svg class="on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+  <svg class="off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+</button>
+
+<!-- FLOAT WA -->
+<a id="float-wa" href="https://wa.me/919520864301?text=Hi%20Akshat%2C%20I%27d%20like%20to%20join%20Gyatt%20Run%20Club" target="_blank" rel="noopener">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  Join on WhatsApp
+</a>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo" data-page="home">
+    <div class="nav-bc"><span></span><span></span><span></span><span></span><span></span></div>
+    Gyatt
+  </div>
+  <ul class="nav-links" id="nav-links">
+    <li><a class="nav-link on" data-page="home">Home</a></li>
+    <li><a class="nav-link" data-page="runs">The Runs</a></li>
+    <li><a class="nav-link" data-page="safety">Safety</a></li>
+    <li><a class="nav-link" data-page="rituals">Rituals</a></li>
+    <li><a class="nav-link" data-page="story">Our Story</a></li>
+    <li><a class="nav-link" data-page="join">Join</a></li>
+  </ul>
+  <a class="nav-cta" href="https://wa.me/919520864301?text=Hi%20Akshat%2C%20I%27d%20like%20to%20join%20Gyatt%20Run%20Club" target="_blank" rel="noopener">WhatsApp →</a>
+  <button class="nav-burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- ══════════════════ HOME ══════════════════ -->
+<div class="page active" id="page-home">
+
+  <section class="hero">
+    <div class="hero-l">
+      <div>
+        <div class="hero-tag" data-r>Faridabad · Every Sunday · 6 AM Sharp</div>
+        <h1 class="hero-title disp" data-r data-d="1">Gyatt<br>Run<br><span>Club.</span></h1>
+        <p class="hero-sub" data-r data-d="2">The only run club in Faridabad where finishing last still counts as winning.</p>
+        <div class="hero-actions" data-r data-d="3">
+          <a class="btn btn-wa" href="https://wa.me/919520864301?text=Hi%20Akshat%2C%20I%27d%20like%20to%20join%20Gyatt%20Run%20Club" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Message Akshat — it's free
+          </a>
+          <a class="btn btn-ghost" data-page="join">Read what this actually is →</a>
+        </div>
+        <div class="scarcity" id="scarcity-el" data-r data-d="4">
+          <div class="sc-row"><span class="sc-n">73</span><span class="sc-of">/ 100 spots</span></div>
+          <div class="sc-label">⚡ 27 of 100 founding spots remaining</div>
+          <div class="sc-track"><div class="sc-fill"></div></div>
+        </div>
+      </div>
+      <div class="hero-stats" data-r data-d="5">
+        <div class="h-stat"><div class="h-stat-n" data-count="100">0</div><div class="h-stat-l">Hard cap. Always.</div></div>
+        <div class="h-stat"><div class="h-stat-n">6<span style="font-size:.45em;color:var(--muted);font-weight:400">AM</span></div><div class="h-stat-l">Every Sunday, rain or shine</div></div>
+        <div class="h-stat"><div class="h-stat-n">3</div><div class="h-stat-l">Crews. You pick yours.</div></div>
+      </div>
+    </div>
+    <div class="hero-r" id="hero-r">
+      <canvas id="runner-canvas"></canvas>
+      <div class="hero-r-text" data-r data-d="2">
+        <h2>Faridabad finally has a run club worth waking up for.</h2>
+        <p>Three pace crews. One unbreakable rule: nobody finishes alone. Post-run ritual every week. This is what Sunday morning should feel like.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="cd-strip">
+    <span class="cd-label">Next run starts in</span>
+    <div class="cd-nums">
+      <div class="cd-unit"><span class="cd-n" id="cd-d">--</span><span class="cd-u">d</span></div>
+      <span class="cd-sep">:</span>
+      <div class="cd-unit"><span class="cd-n" id="cd-h">--</span><span class="cd-u">h</span></div>
+      <span class="cd-sep">:</span>
+      <div class="cd-unit"><span class="cd-n" id="cd-m">--</span><span class="cd-u">m</span></div>
+      <span class="cd-sep">:</span>
+      <div class="cd-unit"><span class="cd-n" id="cd-s">--</span><span class="cd-u">s</span></div>
+    </div>
+    <span class="cd-sub">Sunday · 6:00 AM IST · Every week</span>
+  </div>
+
+  <div class="ticker">
+    <div class="ticker-track">
+      <div class="ticker-item">Show up. That's the whole plan. <span class="ticker-dot">▮</span> Faridabad's first intentional run club <span class="ticker-dot">▮</span> Free for your first 10 runs <span class="ticker-dot">▮</span> Nobody finishes alone — it's a rule <span class="ticker-dot">▮</span> Chill · Steady · Push <span class="ticker-dot">▮</span> 140+ km run together <span class="ticker-dot">▮</span> Safety built in, not bolted on <span class="ticker-dot">▮</span> Gyatt Run Club <span class="ticker-dot">▮</span></div>
+      <div class="ticker-item" aria-hidden="true">Show up. That's the whole plan. <span class="ticker-dot">▮</span> Faridabad's first intentional run club <span class="ticker-dot">▮</span> Free for your first 10 runs <span class="ticker-dot">▮</span> Nobody finishes alone — it's a rule <span class="ticker-dot">▮</span> Chill · Steady · Push <span class="ticker-dot">▮</span> 140+ km run together <span class="ticker-dot">▮</span> Safety built in, not bolted on <span class="ticker-dot">▮</span> Gyatt Run Club <span class="ticker-dot">▮</span></div>
+    </div>
+  </div>
+
+  <div class="feat-grid">
+    <div class="feat-card" data-r><div class="feat-bc" id="fb1"></div><div class="feat-n">100</div><div class="feat-label">A club. Not a crowd.</div><p class="feat-body">Hard cap at 100. Akshat knows every member by name before month two. That's what 'intentional' actually means.</p></div>
+    <div class="feat-card" data-r data-d="1"><div class="feat-bc" id="fb2"></div><div class="feat-n">3</div><div class="feat-label">Your pace. Nobody judges it.</div><p class="feat-body">Chill, Steady, Push. You decide which one fits this Sunday. Next Sunday you can change your mind. Nobody cares.</p></div>
+    <div class="feat-card" data-r data-d="2"><div class="feat-bc" id="fb3"></div><div class="feat-n">6</div><div class="feat-label">The run is 40 minutes. This lasts all morning.</div><p class="feat-body">Coffee. Run rave. Pottery. Puzzles. Paint & sketch. Picnic. Six rotating rituals. This is the part people talk about on Monday.</p></div>
+  </div>
+
+  <div class="manifesto" data-r>
+    <div class="bc-bg" id="manifesto-bc"></div>
+    <p class="manifesto-text">"Delhi has 89,000 fitness influencers.<br>We're building one good Sunday morning."</p>
+    <a class="btn btn-ghost-wt" data-page="runs">See how every Sunday works →</a>
+  </div>
+
+  <section class="pad" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="eyebrow" data-r>73 people who showed up once and never stopped</div>
+      <h2 class="disp-lg" data-r data-d="1" style="font-size:clamp(36px,5vw,60px)">They almost didn't come.<br><span style="color:var(--red)">Now they can't imagine not coming.</span></h2>
+      <div class="testi-grid" style="margin-top:48px">
+        <div class="testi-card" data-r>
+          <div class="testi-bar"></div>
+          <p class="testi-q">"I set four alarms and almost ignored all of them. By the time the ritual ended I'd told two strangers things I hadn't told my friends. Came back every Sunday after that."</p>
+          <div class="testi-name">Priya K.</div><div class="testi-meta">Steady Crew · founding member</div>
+        </div>
+        <div class="testi-card" data-r data-d="1">
+          <div class="testi-bar"></div>
+          <p class="testi-q">"I'm slow. I told Akshat before I signed up. He said 'good, bring it'. My Chill Crew leader ran every step with me. Nobody pulled ahead. Nobody made me feel it."</p>
+          <div class="testi-name">Rahul S.</div><div class="testi-meta">Chill Crew · 11 Sundays and counting</div>
+        </div>
+        <div class="testi-card" data-r data-d="2">
+          <div class="testi-bar"></div>
+          <p class="testi-q">"I came for the running. I stayed for the pottery session where I made something that looked like a collapsed hat. Best two hours I've had in Faridabad. Nothing close."</p>
+          <div class="testi-name">Anjali M.</div><div class="testi-meta">Push Crew · ritual regular</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="data-strip">
+    <div class="data-strip-inner">
+      <div class="ds-cell red" data-r>
+        <div class="ds-label">Founding members</div>
+        <div class="ds-n">73</div>
+        <div class="ds-sub">27 founding spots remain before the cap closes forever</div>
+        <div class="ds-chart" id="ds-c1"></div>
+      </div>
+      <div class="ds-cell" data-r data-d="1">
+        <div class="ds-label">KM run together — so far</div>
+        <div class="ds-n">140+</div>
+        <div class="ds-sub">Every km logged with someone beside you</div>
+        <div class="ds-wave" id="ds-w1"></div>
+      </div>
+      <div class="ds-cell" data-r data-d="2">
+        <div class="ds-label">Cost for your first 10 runs</div>
+        <div class="ds-n">₹0</div>
+        <div class="ds-sub">No card. No contract. No catch. Just show up.</div>
+        <div class="ds-chart" id="ds-c2"></div>
+      </div>
+      <div class="ds-cell" data-r data-d="3">
+        <div class="ds-label">Crews — you pick</div>
+        <div class="ds-n">3</div>
+        <div class="ds-sub">Pick your vibe. Switch it next week. Nobody cares.</div>
+        <div class="ds-wave" id="ds-w2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── IMPORTS SHOE SECTION ── -->
+  <div class="shoe-section">
+    <div class="shoe-left">
+      <div class="shoe-meta">
+        <div class="shoe-cat" data-r>
+          <span class="shoe-cat-label">Imports</span>
+          <span class="shoe-cat-dot"></span>
+          <span class="shoe-cat-sub">Running footwear</span>
+        </div>
+        <h2 class="shoe-heading disp" data-r data-d="1">What you run in<br><span style="color:var(--red)">is just a tool.</span></h2>
+        <p class="shoe-body" data-r data-d="2">No gear requirement. No brand allegiance. Wear whatever gets you out the door before 6 AM. The only import that matters is you showing up.</p>
+      </div>
+    </div>
+    <div class="shoe-right">
+      <canvas id="shoe-canvas"></canvas>
+    </div>
+  </div>
+
+  <div class="crew-grid">
+    <div class="crew-card" data-r data-page="runs">
+      <div class="crew-card-bc" id="cc1"></div>
+      <div class="crew-card-body">
+        <div class="crew-name">Chill</div>
+        <div class="crew-vibe">Walk. Jog. Crawl if you need to.</div>
+        <p class="crew-desc">The only crew with a rule: your leader stays with you the entire way. Every. Single. Week.</p>
+      </div>
+      <div class="crew-arrow">→</div>
+    </div>
+    <div class="crew-card" data-r data-d="1" data-page="runs">
+      <div class="crew-card-bc" id="cc2"></div>
+      <div class="crew-card-body">
+        <div class="crew-name">Steady</div>
+        <div class="crew-vibe">Work hard. Still talk. Still laugh.</div>
+        <p class="crew-desc">Conversational pace. You'll feel it but you won't suffer. Where most of the friendships form.</p>
+      </div>
+      <div class="crew-arrow">→</div>
+    </div>
+    <div class="crew-card" data-r data-d="2" data-page="runs">
+      <div class="crew-card-bc" id="cc3"></div>
+      <div class="crew-card-body">
+        <div class="crew-name">Push</div>
+        <div class="crew-vibe">Intervals. Pace. Optional suffering.</div>
+        <p class="crew-desc">Speed is a tool, not a personality. You push harder but you always come back to the group.</p>
+      </div>
+      <div class="crew-arrow">→</div>
+    </div>
+  </div>
+
+  <section class="pad" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="eyebrow" data-r>The voice in your head saying don't go. Silenced.</div>
+      <h2 class="disp-lg" data-r data-d="1" style="font-size:clamp(34px,5vw,58px)">Every reason<br><span style="color:var(--red)">not to come. Answered.</span></h2>
+      <div class="faq-list" style="margin-top:36px" data-r data-d="2">
+        <div class="faq-item"><button class="faq-q" onclick="faq(this)">I'm not a runner. Is this for me?<span class="faq-icon">+</span></button><div class="faq-body">The Chill Crew exists for exactly you. Walk the whole route if you need to — the leader stays with you either way. Your first Sunday asks one thing: show up. Everything else figures itself out.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="faq(this)">What do I actually need to bring?<span class="faq-icon">+</span></button><div class="faq-body">Shoes you can move in. Something you don't mind sweating through. A water bottle. That's genuinely the entire list. No GPS watch required. No new gear needed.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="faq(this)">I'm embarrassingly slow. Will I be left behind?<span class="faq-icon">+</span></button><div class="faq-body">Slow is a speed, not a character flaw. Your crew leader sets pace at the back, nobody surges ahead, and the rule "no one finishes alone" is enforced — not suggested. We have people who walk the whole route. All of it counts.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="faq(this)">Is it actually safe to show up solo as a woman?<span class="faq-icon">+</span></button><div class="faq-body">Yes — and we've designed it specifically for this. Purvasha, our female run captain, personally greets every woman before the run starts. Buddy pairings happen before anyone moves. A check-in message comes within 2 hours after every run. It's a system, not a hope.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="faq(this)">What does it actually cost?<span class="faq-icon">+</span></button><div class="faq-body">Your first 10 runs cost nothing. Zero. No card on file, no contract, no pressure to 'upgrade'. Join, run, see if you love it. Most people do.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="faq(this)">Where do I actually show up?<span class="faq-icon">+</span></button><div class="faq-body">Location is shared on WhatsApp after you join — kept private intentionally, not mysteriously. Message Akshat and within 24 hours you'll have the exact spot, what to expect, and who to look for.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="billboard">
+    <div class="bb-l">
+      <div>
+        <div class="eyebrow" data-r>27 founding spots left · then the cap closes</div>
+        <h2 class="disp-lg" data-r data-d="1" style="font-size:clamp(36px,5vw,60px);margin-top:8px">You've been meaning<br>to do something like this.<br><span style="color:var(--red)">This Sunday.</span></h2>
+      </div>
+      <div data-r data-d="2">
+        <p class="bb-tagline">The run gets you there. Sunday morning is the point.</p>
+        <div class="bb-logo" style="margin-top:22px">Gyatt Run Club</div>
+      </div>
+    </div>
+    <div class="bb-r">
+      <div class="bc-bg" id="bb-bc"></div>
+      <h2 class="bb-head" data-r>This Sunday.<br>6 AM.<br>Faridabad.</h2>
+      <div class="bb-foot">
+        <div data-r data-d="1" style="display:flex;flex-direction:column;gap:10px">
+          <a class="btn btn-ghost-wt" href="https://wa.me/919520864301?text=Hi%20Akshat%2C%20I%27d%20like%20to%20join%20Gyatt%20Run%20Club" target="_blank" rel="noopener">Message Akshat now →</a>
+          <a class="btn btn-ghost-wt" data-page="join">Read more first →</a>
+        </div>
+        <div class="bb-ghost">6AM</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-logo">Gyatt <span>Run Club</span></div>
+        <div class="footer-links">
+          <a class="footer-link" data-page="runs">The Runs</a>
+          <a class="footer-link" data-page="safety">Safety</a>
+          <a class="footer-link" data-page="story">Story</a>
+          <a class="footer-link" data-page="join">Join</a>
+        </div>
+        <div class="footer-social">
+          <a class="footer-social-link" href="https://www.instagram.com/gyattrunning/" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@gyattrunning
+          </a>
+          <a class="footer-social-link" href="https://strava.app.link/HAr1pXJYD1b" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>Strava Club
+          </a>
+          <a class="footer-social-link" href="mailto:runwithgyatt@gmail.com">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>Email us
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">The run gets you there. Sunday morning is the point.</div>
+        <div class="footer-stat">140+ km run together · 73 founding members · 27 spots left</div>
+      </div>
+    </div>
+  </footer>
+</div>
+<!-- end page-home -->
+
+<!-- ══════════════════ RUNS ══════════════════ -->
+<div class="page" id="page-runs">
+  <section class="page-hero red">
+    <div class="ph-bc" id="ph-runs"></div>
+    <div class="wrap" style="position:relative;z-index:2">
+      <div class="eyebrow" data-r>Every Sunday · 6 AM · Faridabad</div>
+      <h1 class="disp" data-r data-d="1" style="font-size:clamp(64px,12vw,130px)">How<br>We Run.</h1>
+      <p data-r data-d="2" style="font-size:16px;color:rgba(255,255,255,.7);max-width:480px;margin-top:20px;line-height:1.7">Three crews leave together. Three crews finish together. One unbreakable rule covers everyone: nobody crosses the line alone.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="crew-tabs" data-r>
+      <button class="crew-tab on" data-crew="chill">🌊 Chill Crew</button>
+      <button class="crew-tab" data-crew="steady">🔥 Steady Crew</button>
+      <button class="crew-tab" data-crew="push">⚡ Push Crew</button>
+    </div>
+    <div class="crew-panels">
+      <div class="crew-panel on" id="crew-chill">
+        <div class="crew-detail">
+          <div><div class="crew-big disp" style="color:var(--red)">CHILL<br>CREW</div><p style="margin-top:16px;font-size:15px;color:var(--muted);line-height:1.75;max-width:420px">Walk it. Jog it. Stop to look at a dog if you need to. The Chill Crew has one non-negotiable: your leader runs at the pace of the slowest person, every single step of the route. No exceptions. Not sometimes. Always.</p></div>
+          <div class="crew-rules">
+            <div class="rule-row"><div class="rule-icon">👥</div><div class="rule-text">One dedicated leader stays at the back of the Chill Crew for the entire route. Not until they feel comfortable. The whole way.</div></div>
+            <div class="rule-row"><div class="rule-icon">🤝</div><div class="rule-text">Every person is paired with a buddy before the first step is taken. You don't start alone, you don't run alone, you don't finish alone.</div></div>
+            <div class="rule-row"><div class="rule-icon">🏁</div><div class="rule-text">"No one finishes alone" is a rule with consequences, not a nice sentiment. At minimum one core member waits at the end regardless of how long it takes.</div></div>
+            <div class="rule-row"><div class="rule-icon">📍</div><div class="rule-text">Regroup checkpoints at 50% and 75% of every route. The faster crews wait. No exceptions.</div></div>
+            <div class="rule-row"><div class="rule-icon">✅</div><div class="rule-text">The person who takes longest gets the loudest cheer at the finish. That's not a policy. It just keeps happening.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="crew-panel" id="crew-steady">
+        <div class="crew-detail">
+          <div><div class="crew-big disp" style="color:var(--ink)">STEADY<br>CREW</div><p style="margin-top:16px;font-size:15px;color:var(--muted);line-height:1.75;max-width:420px">The test for Steady Crew pace: can you hold a full sentence mid-run? If yes, you're in the right crew. You're working, you're breathing, but you're also talking. This is where most of the club finds their rhythm — and where most of the real friendships form.</p></div>
+          <div class="crew-rules">
+            <div class="rule-row"><div class="rule-icon">💬</div><div class="rule-text">The official pace check: can you hold a full sentence? If not, slow down. If easily, speed up. Conversation is the speedometer.</div></div>
+            <div class="rule-row"><div class="rule-icon">👟</div><div class="rule-text">The leader runs at the pace of the group, not ahead of it. Surging is not what leaders do here.</div></div>
+            <div class="rule-row"><div class="rule-icon">📍</div><div class="rule-text">Steady Crew regroups with Chill Crew at every checkpoint. The community runs as one, even when the pace differs.</div></div>
+            <div class="rule-row"><div class="rule-icon">🔄</div><div class="rule-text">Routes are designed so all three crews stay visible to each other. You always know you're not alone out there.</div></div>
+            <div class="rule-row"><div class="rule-icon">☕</div><div class="rule-text">Post-run, the three crews merge into one community. Nobody remembers who ran how fast. Everyone remembers what happened after.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="crew-panel" id="crew-push">
+        <div class="crew-detail">
+          <div><div class="crew-big disp" style="color:rgba(237,233,227,.55)">PUSH<br>CREW</div><p style="margin-top:16px;font-size:15px;color:var(--muted);line-height:1.75;max-width:420px">Harder effort. Optional sprints and intervals if you want them. But here's what separates this from every other push group: you always come back. Speed here is a contribution, not a superiority marker. You push, then you return. Every time.</p></div>
+          <div class="crew-rules">
+            <div class="rule-row"><div class="rule-icon">⚡</div><div class="rule-text">Intervals and sprint segments are available every week. Always optional. Never used to make someone feel slow for skipping them.</div></div>
+            <div class="rule-row"><div class="rule-icon">🔁</div><div class="rule-text">Push Crew rejoins the full community at every regroup point. Running ahead is temporary. Community is permanent.</div></div>
+            <div class="rule-row"><div class="rule-icon">🏃</div><div class="rule-text">Faster runners rotate as warm-up leads and pace setters. Your speed is a resource for the group, not a trophy for yourself.</div></div>
+            <div class="rule-row"><div class="rule-icon">🤝</div><div class="rule-text">If you want to run fast and alone, there are apps for that. If you want to run hard and still come home to people who know your name — this is the crew.</div></div>
+            <div class="rule-row"><div class="rule-icon">🎯</div><div class="rule-text">Every Sunday ends the same way: everyone at the same table. Pace is forgotten the moment the ritual starts.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="schedule-block" data-r>
+      <div class="schedule-head">
+        <div class="schedule-head-title">Weekly Schedule</div>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red)">Fixed for 3 months minimum</span>
+      </div>
+      <div class="sched-row">
+        <div class="sched-day">SUN</div>
+        <div class="sched-time"><strong>6:00 AM</strong><br><span class="sched-detail">Every week, rain or shine</span></div>
+        <div class="sched-col-2 sched-detail">Main community run · All 3 crews · Post-run ritual</div>
+        <div><span class="sched-badge">Active</span></div>
+      </div>
+    </div>
+
+    <div style="padding-bottom:80px"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-logo">Gyatt <span>Run Club</span></div>
+        <div class="footer-links">
+          <a class="footer-link" data-page="home">Home</a>
+          <a class="footer-link" data-page="runs">The Runs</a>
+          <a class="footer-link" data-page="safety">Safety</a>
+          <a class="footer-link" data-page="join">Join</a>
+        
+        <div class="footer-social">
+          <a class="footer-social-link" href="https://www.instagram.com/gyattrunning/" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@gyattrunning
+          </a>
+          <a class="footer-social-link" href="https://strava.app.link/HAr1pXJYD1b" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>Strava Club
+          </a>
+          <a class="footer-social-link" href="mailto:runwithgyatt@gmail.com">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>Email us
+          </a>
+        </div>
+</div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">The run gets you there. Sunday morning is the point.</div>
+        <div class="footer-stat">140+ km · 73 members · 27 spots left</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════ SAFETY ══════════════════ -->
+<div class="page" id="page-safety">
+  <section class="page-hero dark">
+    <div class="ph-bc" id="ph-safety"></div>
+    <div class="wrap" style="position:relative;z-index:2">
+      <div class="eyebrow" data-r>Safety system</div>
+      <h1 class="disp" data-r data-d="1" style="font-size:clamp(60px,10vw,118px)">Built safe<br>before<br>it needed to be.</h1>
+      <p data-r data-d="2" style="font-size:15px;color:rgba(255,255,255,.55);max-width:480px;margin-top:16px;line-height:1.7">Every protocol here was built before anything went wrong. That's the only way safety actually works.</p>
+    </div>
+  </section>
+  <section class="pad">
+    <div class="wrap">
+      <div class="emergency-box" data-r>
+        <div class="eb-head"><div class="eb-pulse"></div><div class="eb-title">Emergency contacts — live every Sunday</div></div>
+        <div class="eb-contacts">
+          <div><div class="eb-label">Run Captain</div><div class="eb-num">Akshat</div><div class="eb-name">+91 95208 64301</div><a href="https://wa.me/919520864301" target="_blank" rel="noopener" class="eb-wa">WA</a></div>
+          <div><div class="eb-label">Safety Lead</div><div class="eb-num">Purvasha</div><div class="eb-name">Women's safety lead</div><a href="https://wa.me/919520864301" target="_blank" rel="noopener" class="eb-wa">WA</a></div>
+          <div><div class="eb-label">Emergency</div><div class="eb-num">112</div><div class="eb-name">National emergency</div></div>
+          <div><div class="eb-label">Ambulance</div><div class="eb-num">108</div><div class="eb-name">Medical emergency</div></div>
+        </div>
+      </div>
+      <div class="eyebrow" data-r>Route safety system</div>
+      <h2 class="disp-lg" data-r data-d="1" style="font-size:clamp(30px,4vw,50px)">Every route is walked<br><span style="color:var(--red)">before you run it.</span></h2>
+      <div class="route-bars" style="margin-top:36px" data-r data-d="2">
+        <div class="route-bar rb-green"><div class="rb-col">GO</div><div class="rb-body"><div><div class="rb-title">Clear route</div><div class="rb-desc">Footpath accessible, well-lit, pre-walked</div></div></div></div>
+        <div class="route-bar rb-amber"><div class="rb-col">MOD</div><div class="rb-body"><div><div class="rb-title">Modified route</div><div class="rb-desc">Alternate path due to construction or AQI</div></div></div></div>
+        <div class="route-bar rb-red"><div class="rb-col">ALT</div><div class="rb-body"><div><div class="rb-title">Alternative route active</div><div class="rb-desc">Full detour — communicated 9pm Saturday</div></div></div></div>
+      </div>
+      <div class="pad-s" data-r>
+        <div class="eyebrow">Incident response</div>
+        <h2 class="disp-lg" style="font-size:clamp(30px,4vw,50px)">If something happens,<br><span style="color:var(--red)">there's a plan for it.</span></h2>
+      </div>
+      <div class="incident-grid" data-r>
+        <div class="inc-card inc-1"><div class="inc-level">L1</div><div class="inc-name">Minor</div><div class="inc-desc">Fatigue, a stumble. The buddy system activates immediately.</div><div class="inc-time">Resolved on-site</div></div>
+        <div class="inc-card inc-2"><div class="inc-level">L2</div><div class="inc-name">Moderate</div><div class="inc-desc">A sprain, cramp, disorientation. The crew leader steps in and stays.</div><div class="inc-time">5 min response</div></div>
+        <div class="inc-card inc-3"><div class="inc-level">L3</div><div class="inc-name">Serious</div><div class="inc-desc">An injury needing medical attention. 108 is called immediately.</div><div class="inc-time">Immediate</div></div>
+        <div class="inc-card inc-4"><div class="inc-level">L4</div><div class="inc-name">Critical</div><div class="inc-desc">The run stops for everyone. Families are contacted.</div><div class="inc-time">Run cancelled</div></div>
+      </div>
+      <div class="pf-block" style="margin-top:56px" data-r>
+        <div class="pf-l">
+          <div><div class="pf-role">Women's Safety Lead</div><div class="pf-name">Purvasha</div></div>
+          <p class="pf-desc">Purvasha designed Gyatt's safety system before the first run took place. She built it because she knew what it felt like to be the only woman who showed up alone, and she refused to let that be anyone else's experience here. 'You'll be safe' isn't a hope here. It's a calendar item.</p>
+        </div>
+        <div class="pf-r">
+          <div class="pf-bc" id="pf-bc"></div>
+          <div class="eyebrow" style="margin-bottom:10px">The protocol</div>
+          <div class="crew-rules">
+            <div class="rule-row"><div class="rule-icon">📋</div><div class="rule-text">Every route is physically walked by a team member 48 hours before Sunday. Hazards noted. Alternates mapped.</div></div>
+            <div class="rule-row"><div class="rule-icon">🤝</div><div class="rule-text">Every woman joining for the first time is paired with a buddy before the run starts.</div></div>
+            <div class="rule-row"><div class="rule-icon">📱</div><div class="rule-text">A personal WhatsApp check-in goes out within 2 hours of every run finishing. Not a group message. A direct message.</div></div>
+            <div class="rule-row"><div class="rule-icon">🌍</div><div class="rule-text">No run begins without a female crew leader present. This is not flexible. Not weather-dependent. Not optional.</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="padding-bottom:80px"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-logo">Gyatt <span>Run Club</span></div>
+        <div class="footer-links">
+          <a class="footer-link" data-page="home">Home</a>
+          <a class="footer-link" data-page="runs">The Runs</a>
+          <a class="footer-link" data-page="safety">Safety</a>
+          <a class="footer-link" data-page="join">Join</a>
+        
+        <div class="footer-social">
+          <a class="footer-social-link" href="https://www.instagram.com/gyattrunning/" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@gyattrunning
+          </a>
+          <a class="footer-social-link" href="https://strava.app.link/HAr1pXJYD1b" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>Strava Club
+          </a>
+          <a class="footer-social-link" href="mailto:runwithgyatt@gmail.com">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>Email us
+          </a>
+        </div>
+</div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">The run gets you there. Sunday morning is the point.</div>
+        <div class="footer-stat">140+ km · 73 members · 27 spots left</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════ RITUALS ══════════════════ -->
+<div class="page" id="page-rituals">
+  <section style="padding:80px 0;border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="eyebrow" data-r>Post-run rituals</div>
+      <h1 class="disp" data-r data-d="1" style="font-size:clamp(60px,11vw,126px)">The part<br><span style="color:var(--red)">you set your alarm for.</span></h1>
+      <p data-r data-d="2" style="font-size:16px;color:var(--muted);max-width:520px;margin-top:20px;line-height:1.7">Six rotating formats. One every Sunday. The run opens the door. The ritual is why people walk through it again the following week.</p>
+    </div>
+  </section>
+  <div class="sunday-split">
+    <div class="sun-now">
+      <div class="sun-label"><div class="sun-dot"></div>This Sunday's ritual</div>
+      <div class="sun-emoji" id="ts-emoji">☕</div>
+      <div class="sun-name" id="ts-name">Coffee & Talk</div>
+      <p class="sun-desc" id="ts-desc">The default. Low cost, high connection. Where plans get made and friendships form.</p>
+    </div>
+    <div class="sun-next">
+      <div class="sun-next-label">Coming next week</div>
+      <div class="sun-next-name" id="ts-next-name">Run Rave</div>
+      <p class="sun-next-desc" id="ts-next-desc">20 minutes of organised chaos with music and movement.</p>
+    </div>
+  </div>
+  <div class="rituals-grid">
+    <div class="ritual-card" data-r><div class="ri-ghost">01</div><div class="ri-bar"></div><div class="ri-emoji">☕</div><div class="ri-name">Coffee & Talk</div><p class="ri-desc">The default. The most underrated 90 minutes of your week. No agenda — just people who just ran together now sitting together. This is where Faridabad friendships actually start.</p><div class="ri-tag">Most common · Every first run</div></div>
+    <div class="ritual-card" data-r data-d="1"><div class="ri-ghost">02</div><div class="ri-bar"></div><div class="ri-emoji">🎵</div><div class="ri-name">Run Rave</div><p class="ri-desc">Twenty minutes of organised chaos. Music. Movement. The kind of energy that makes your endorphins feel like they have endorphins. Happens monthly. People request it constantly in between.</p><div class="ri-tag">High energy · Monthly</div></div>
+    <div class="ritual-card" data-r data-d="2"><div class="ri-ghost">03</div><div class="ri-bar"></div><div class="ri-emoji">🧩</div><div class="ri-name">Puzzle Session</div><p class="ri-desc">Seated. Quiet at first. Then somehow you're deep in conversation with someone you'd never have approached at a party. Puzzles are just the excuse. The connection is the point.</p><div class="ri-tag">Intimate · Small group</div></div>
+    <div class="ritual-card" data-r><div class="ri-ghost">04</div><div class="ri-bar"></div><div class="ri-emoji">🏺</div><div class="ri-name">Pottery</div><p class="ri-desc">Booked in advance. Maximum 12 people. You will make something imperfect, laugh at how bad it looks, and leave with it anyway. One of the highest-rated Sundays we run.</p><div class="ri-tag">Booked · Max 12 people</div></div>
+    <div class="ritual-card" data-r data-d="1"><div class="ri-ghost">05</div><div class="ri-bar"></div><div class="ri-emoji">🎨</div><div class="ri-name">Paint & Sketch</div><p class="ri-desc">Paper. Pencils. No skill required — that's not a disclaimer, that's the premise. People who haven't drawn since school keep showing back up for this one.</p><div class="ri-tag">Seasonal · Outdoors</div></div>
+    <div class="ritual-card" data-r data-d="2"><div class="ri-ghost">06</div><div class="ri-bar"></div><div class="ri-emoji">🧺</div><div class="ri-name">Picnic</div><p class="ri-desc">Everyone brings something. Nobody brings enough because they eat everyone else's. Historically the longest ritual — and the one that ends with the most phone numbers exchanged.</p><div class="ri-tag">Summer · Community spread</div></div>
+  </div>
+  <div class="ritual-principle" data-r>
+    <div class="bc-bg" id="rp-bc"></div>
+    <p>The run earns the right<br>to the morning that follows it.</p>
+  </div>
+  <section class="pad">
+    <div class="wrap">
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:rgba(255,255,255,.05);border:1px solid var(--line)" data-r>
+        <div style="background:var(--surface);padding:40px 32px"><div class="eyebrow" style="margin-bottom:8px">Duration</div><div class="disp-lg" style="font-size:42px;color:var(--red);letter-spacing:-.03em">45–90</div><div style="font-size:13px;color:var(--muted);margin-top:5px">Long enough to go deep. Short enough to leave wanting more.</div></div>
+        <div style="background:var(--surface);padding:40px 32px"><div class="eyebrow" style="margin-bottom:8px">Confirmed</div><div class="disp-lg" style="font-size:42px;color:var(--ink);letter-spacing:-.03em">9 PM</div><div style="font-size:13px;color:var(--muted);margin-top:5px">Every Saturday night. You go to sleep knowing exactly what Sunday holds.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-logo">Gyatt <span>Run Club</span></div>
+        <div class="footer-links">
+          <a class="footer-link" data-page="home">Home</a>
+          <a class="footer-link" data-page="runs">The Runs</a>
+          <a class="footer-link" data-page="safety">Safety</a>
+          <a class="footer-link" data-page="join">Join</a>
+        
+        <div class="footer-social">
+          <a class="footer-social-link" href="https://www.instagram.com/gyattrunning/" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@gyattrunning
+          </a>
+          <a class="footer-social-link" href="https://strava.app.link/HAr1pXJYD1b" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>Strava Club
+          </a>
+          <a class="footer-social-link" href="mailto:runwithgyatt@gmail.com">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>Email us
+          </a>
+        </div>
+</div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">The run gets you there. Sunday morning is the point.</div>
+        <div class="footer-stat">140+ km · 73 members · 27 spots left</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════ STORY ══════════════════ -->
+<div class="page" id="page-story">
+  <section style="padding:80px 0;border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="eyebrow" data-r>Our story</div>
+      <h1 class="disp" data-r data-d="1" style="font-size:clamp(56px,10vw,116px)">Faridabad had<br><span style="color:var(--red)">the people.</span><br>We built the excuse.</h1>
+    </div>
+  </section>
+  <div class="wrap pad-s">
+    <div class="city-block" data-r>
+      <div class="city-l">
+        <div class="eyebrow" style="margin-bottom:16px">The city context</div>
+        <p style="font-size:15px;color:rgba(237,233,227,.55);line-height:1.8;margin-bottom:20px">Faridabad has 1.4 million people and almost zero designed spaces for turning strangers into friends. Gyms sell solitude. Fitness apps track numbers. Nobody was building community — just capability.</p>
+        <p style="font-size:15px;color:rgba(237,233,227,.55);line-height:1.8">Bhag has 89K followers. Delhi Run Club has 11K. November Project operates in 50+ cities globally. Not one of them had planted a flag in Faridabad. We did. With a 100-person cap on purpose — because knowing everyone's name is non-negotiable.</p>
+      </div>
+      <div class="city-r">
+        <div class="city-stat"><div class="city-n">100</div><div class="city-label">Hard cap. The waitlist opens when someone leaves.</div></div>
+        <div class="city-stat"><div class="city-n">0 ₹</div><div class="city-label">Cost to start. No card, no catch, no countdown timer.</div></div>
+        <div class="city-stat"><div class="city-n">1st</div><div class="city-label">Run club of this kind in Faridabad. The first.</div></div>
+      </div>
+    </div>
+    <div class="pad-s" data-r>
+      <div class="eyebrow">The founders</div>
+      <h2 class="disp-lg" style="font-size:clamp(34px,5vw,58px);margin-bottom:28px">Two people.<br>One clear mission.</h2>
+    </div>
+    <div class="founders-grid" data-r>
+      <div class="founder-card">
+        <div class="fc-head"><div class="fc-bc" id="fc-bc1"></div><div class="fc-initial">A</div></div>
+        <div class="fc-body">
+          <div class="fc-name">Akshat</div><div class="fc-role">Run Captain · Co-Founder</div>
+          <p class="fc-desc">Akshat arrives before anyone else and stays until the last person has left. He built Gyatt because he believed Faridabad deserved a Sunday worth showing up for — not a workout, not a brand, a community. He was right.</p>
+          <div class="fc-duties">
+            <div class="fc-duty">Briefing and warm-up lead at every session</div>
+            <div class="fc-duty">Emergency response during the run</div>
+            <div class="fc-duty">Personal follow-up with every member within 48 hours of their first run</div>
+            <div class="fc-duty">Post-run activity coordination</div>
+          </div>
+        </div>
+      </div>
+      <div class="founder-card">
+        <div class="fc-head"><div class="fc-bc" id="fc-bc2"></div><div class="fc-initial">P</div></div>
+        <div class="fc-body">
+          <div class="fc-name">Purvasha</div><div class="fc-role">Safety Lead · Co-Founder</div>
+          <p class="fc-desc">Purvasha designed Gyatt's safety system before the first run took place. Not reactively — proactively. She built it because she knew what it felt like to be the only woman who showed up alone, and she refused to let that be anyone else's experience here.</p>
+          <div class="fc-duties">
+            <div class="fc-duty">Women's safety protocol design and execution</div>
+            <div class="fc-duty">Buddy pairings for all new members</div>
+            <div class="fc-duty">Post-run check-in within 2 hours</div>
+            <div class="fc-duty">Route pre-clearance 48h in advance</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pad-s" data-r>
+      <div class="eyebrow">Culture code</div>
+      <h2 class="disp-lg" style="font-size:clamp(30px,4vw,50px)">How we operate.</h2>
+    </div>
+    <div class="culture-grid" data-r>
+      <div class="cc-item"><div class="cc-ghost">01</div><div class="cc-bar"></div><div class="cc-rule">Vibe over pace</div><div class="cc-explain">This is not a performance club. Speed is a preference, not a rank. The person who takes longest gets the same community as the person who finishes first.</div></div>
+      <div class="cc-item"><div class="cc-ghost">02</div><div class="cc-bar"></div><div class="cc-rule">No one left behind</div><div class="cc-explain">Literal, not metaphorical. The run doesn't end until everyone crosses. The conversation doesn't exclude anyone. If you're here, you're in.</div></div>
+      <div class="cc-item"><div class="cc-ghost">03</div><div class="cc-bar"></div><div class="cc-rule">Just show up</div><div class="cc-explain">November Project built a global movement on three words. We operate the same way. Presence is the only membership fee that matters.</div></div>
+      <div class="cc-item"><div class="cc-ghost">04</div><div class="cc-bar"></div><div class="cc-rule">Safe by design</div><div class="cc-explain">Safety isn't what we do when something goes wrong. It's what we built before anything could go wrong. There's a difference.</div></div>
+      <div class="cc-item"><div class="cc-ghost">05</div><div class="cc-bar"></div><div class="cc-rule">The cap is real</div><div class="cc-explain">100 members. Hard cap. Always. The day Akshat doesn't know every name, we've grown too fast.</div></div>
+      <div class="cc-item"><div class="cc-ghost">06</div><div class="cc-bar"></div><div class="cc-rule">The ritual is non-negotiable</div><div class="cc-explain">The run is 40 minutes. The ritual is why people set their alarms. We built this into Faridabad from day one.</div></div>
+    </div>
+    <div style="padding-bottom:80px"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-logo">Gyatt <span>Run Club</span></div>
+        <div class="footer-links">
+          <a class="footer-link" data-page="home">Home</a>
+          <a class="footer-link" data-page="runs">The Runs</a>
+          <a class="footer-link" data-page="safety">Safety</a>
+          <a class="footer-link" data-page="join">Join</a>
+        
+        <div class="footer-social">
+          <a class="footer-social-link" href="https://www.instagram.com/gyattrunning/" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@gyattrunning
+          </a>
+          <a class="footer-social-link" href="https://strava.app.link/HAr1pXJYD1b" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>Strava Club
+          </a>
+          <a class="footer-social-link" href="mailto:runwithgyatt@gmail.com">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>Email us
+          </a>
+        </div>
+</div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">The run gets you there. Sunday morning is the point.</div>
+        <div class="footer-stat">140+ km · 73 members · 27 spots left</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════ JOIN ══════════════════ -->
+<div class="page" id="page-join">
+  <div class="join-grid">
+    <div class="join-l">
+      <div class="bc-bg" id="jp-bc"></div>
+      <div>
+        <div class="join-eyebrow" data-r>27 of 100 founding spots remaining</div>
+        <h1 class="join-title" data-r data-d="1">Join<br>Gyatt<br>Run<br>Club.</h1>
+        <p class="join-sub" data-r data-d="2">Your first 10 runs cost nothing. No pace minimum. No gear list. No fitness test. Show up at 6 AM on a Sunday and the rest takes care of itself.</p>
+      </div>
+      <div class="join-details" data-r data-d="3">
+        <div class="join-row"><span class="join-row-l">When</span><span class="join-row-v">Every Sunday</span></div>
+        <div class="join-row"><span class="join-row-l">Time</span><span class="join-row-v">6:00 AM</span></div>
+        <div class="join-row"><span class="join-row-l">Cost</span><span class="join-row-v">₹0 for first 10</span></div>
+        <div class="join-row"><span class="join-row-l">Cap</span><span class="join-row-v">100 members</span></div>
+      </div>
+    </div>
+    <div class="join-r">
+      <h2 data-r>One message to Akshat.<br>He replies personally.</h2>
+      <p data-r data-d="1">Send one WhatsApp. Akshat replies personally — not a bot, not a template. Within 24 hours you'll have the exact location, what to bring, what to expect, and who to look for when you arrive.</p>
+      <div class="wa-block" data-r data-d="1">
+        <div class="wa-block-text"><strong>The fastest way in →</strong>Message Akshat. He picks up every conversation himself. No assistant, no autoresponder.</div>
+        <a class="btn btn-wa" href="https://wa.me/919520864301?text=Hi%20Akshat%2C%20I%27d%20like%20to%20join%20Gyatt%20Run%20Club" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Message Akshat
+        </a>
+      </div>
+      <div class="wa-block" data-r data-d="2" style="border-left-color:#EA4335;background:rgba(234,67,53,.06);border-color:rgba(234,67,53,.2);margin-top:12px">
+        <div class="wa-block-text"><strong>Prefer email? →</strong>Drop us a message at runwithgyatt@gmail.com — we reply within 24 hrs.</div>
+        <a class="btn" href="mailto:runwithgyatt@gmail.com" style="background:#EA4335;color:#fff;border:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
+          Email us
+        </a>
+      </div>
+      <div class="form-divider" data-r data-d="3">or fill the form</div>
+      <form onsubmit="joinForm(event)" data-r data-d="2">
+        <div class="form-group"><label class="form-label">Your name</label><input class="form-input" type="text" placeholder="First name is fine" required></div>
+        <div class="form-group"><label class="form-label">WhatsApp number</label><input class="form-input" type="tel" placeholder="+91 98765 43210" required></div>
+        <div class="form-group"><label class="form-label">Your vibe</label>
+          <select class="form-select" required>
+            <option value="">Which crew feels right?</option>
+            <option>🌊 Chill Crew — walk + light jog, zero pressure</option>
+            <option>🔥 Steady Crew — conversational pace, most people here</option>
+            <option>⚡ Push Crew — stronger workout, bring it</option>
+            <option>Not sure yet — I'll decide on the day</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-red" style="width:100%;justify-content:center">
+          Get my spot details
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <p class="form-note">Akshat messages you personally within 24 hours. No newsletters, no drip sequences, no upsells.</p>
+      </form>
+    </div>
+  </div>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-logo">Gyatt <span>Run Club</span></div>
+        <div class="footer-links">
+          <a class="footer-link" data-page="home">Home</a>
+          <a class="footer-link" data-page="runs">The Runs</a>
+          <a class="footer-link" data-page="safety">Safety</a>
+          <a class="footer-link" data-page="rituals">Rituals</a>
+        
+        <div class="footer-social">
+          <a class="footer-social-link" href="https://www.instagram.com/gyattrunning/" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@gyattrunning
+          </a>
+          <a class="footer-social-link" href="https://strava.app.link/HAr1pXJYD1b" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>Strava Club
+          </a>
+          <a class="footer-social-link" href="mailto:runwithgyatt@gmail.com">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>Email us
+          </a>
+        </div>
+</div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">The run gets you there. Sunday morning is the point.</div>
+        <div class="footer-stat">140+ km · 73 members · 27 spots left</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   DETERMINISTIC BARCODE GENERATOR
+═══════════════════════════════════════════════════════════ */
+function lcg(s,i){ return Math.abs(Math.sin(s*9301+i*49297+233))%1; }
+
+function barcode(el, n, lo, hi, color, opacity, anim) {
+  if (!el) return;
+  el.innerHTML = '';
+  const s = (el.id||'x').split('').reduce((a,c,i)=>a+c.charCodeAt(0)*(i+1),7);
+  for (let i=0;i<n;i++) {
+    const span = document.createElement('span');
+    const r = lcg(s,i);
+    span.style.cssText = `flex:1;min-width:1px;background:${color||'var(--red)'};height:${lo+r*(hi-lo)}%;opacity:${opacity==null?1:opacity}`;
+    if (anim) span.style.animation = `bc-pulse ${1.4+r*.8}s ease-in-out ${(i*.018)%.7}s infinite`;
+    el.appendChild(span);
+  }
+}
+
+function populateBarcodes() {
+  barcode(document.getElementById('manifesto-bc'),160,55,100,'rgba(0,0,0,.28)',1);
+  barcode(document.getElementById('bb-bc'),140,55,100,'rgba(0,0,0,.28)',1);
+  barcode(document.getElementById('rp-bc'),110,20,100,'rgba(237,233,227,.08)',1);
+  barcode(document.getElementById('jp-bc'),80,12,100,'rgba(232,39,42,.18)',1);
+  barcode(document.getElementById('pf-bc'),30,20,100,'var(--red)',1);
+  barcode(document.getElementById('fc-bc1'),40,12,100,'rgba(255,255,255,.7)',1);
+  barcode(document.getElementById('fc-bc2'),40,12,100,'rgba(255,255,255,.7)',1);
+  barcode(document.getElementById('ph-runs'),120,20,100,'rgba(255,255,255,.6)',1);
+  barcode(document.getElementById('ph-safety'),100,30,100,'rgba(255,255,255,.5)',1);
+  ['fb1','fb2','fb3'].forEach(id=>barcode(document.getElementById(id),14,20,100,'var(--red)'));
+  ['cc1','cc2','cc3'].forEach(id=>barcode(document.getElementById(id),70,15,100,'rgba(255,255,255,.06)'));
+  buildCharts();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DATA CHARTS
+═══════════════════════════════════════════════════════════ */
+function buildCharts() {
+  const make = (id, data, wave) => {
+    const el = document.getElementById(id); if (!el) return;
+    el.innerHTML='';
+    const max = Math.max(...data);
+    data.forEach(v=>{
+      const b=document.createElement('span');
+      b.className='b';
+      b.style.height = wave ? ((v/max)*88+12)+'%' : (v/max*100)+'%';
+      el.appendChild(b);
+    });
+  };
+  make('ds-c1',[4,6,5,8,7,10,9,12,11,13,12,15]);
+  make('ds-c2',[2,3,2,4,3,5,4,6,5,7,6,8]);
+  make('ds-w1',[6,3,8,5,10,4,9,6,11,7,10,8,12,9,11],true);
+  make('ds-w2',[5,8,4,9,6,11,7,10,8,12,9,11,7,10,8],true);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HERO-R CANVAS — full-bleed dramatic barcode texture
+   Sertrading reference: frames 110–120
+   Full-height vertical bars in dark-red + mid-red tones
+   layered over the red background panel.
+═══════════════════════════════════════════════════════════ */
+function drawRunner() {
+  const canvas = document.getElementById('runner-canvas');
+  if (!canvas) return;
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  if (!W || !H) { requestAnimationFrame(drawRunner); return; }
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  // Bar sizing — dense but with visible individual bars
+  const BAR  = Math.max(3, Math.floor(W / 88));
+  const GAP  = 1;
+  const STEP = BAR + GAP;
+  const N    = Math.ceil(W / STEP);
+
+  for (let i = 0; i < N; i++) {
+    const r1 = lcg(31, i);           // height fraction
+    const r2 = lcg(31, i + 4000);   // colour tier selector
+    const r3 = lcg(31, i + 8000);   // fine-tune opacity
+
+    // Height: 65–100 % of canvas, vertically centred
+    const hFrac = 0.65 + r1 * 0.35;
+    const bh = Math.floor(H * hFrac);
+    const by = Math.floor((H - bh) * 0.5);
+
+    // Colour tiers — darken or very slightly lighten the red bg
+    let color;
+    if      (r2 < 0.40) color = `rgba(0,0,0,${(0.28 + r3 * 0.20).toFixed(2)})`; // dark
+    else if (r2 < 0.72) color = `rgba(0,0,0,${(0.10 + r3 * 0.12).toFixed(2)})`; // mid-dark
+    else                color = `rgba(255,255,255,${(0.06 + r3 * 0.09).toFixed(2)})`; // slight highlight
+
+    ctx.fillStyle = color;
+    ctx.fillRect(i * STEP, by, BAR, bh);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SHOE CANVAS — Sertrading "Imports" barcode product render
+   Source: frame_0030 (Aircraft / Automobiles / Machines cards)
+   Running shoe silhouette → vertical red bar decomposition
+═══════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════
+   SHARED SHOE RENDERER
+   Draws a high-quality running shoe silhouette onto an
+   offscreen canvas, then converts it to vertical barcode strips.
+   rotAngle: -1..1 simulates 3D rotation via X-scale squish
+   (matches the import card style — frame_0030/0070)
+═══════════════════════════════════════════════════════════ */
+function renderShoeBarcode(destCtx, DW, DH, rotAngle, opts) {
+  opts = opts || {};
+  const barColor  = opts.barColor  || '#E8272A';
+  const bgBars    = opts.bgBars    || false;
+  const bgOpacity = opts.bgOpacity || 0.04;
+  const barW      = opts.barW      || Math.max(2, Math.floor(DW / 80));
+  const gap       = opts.gap       || 1;
+
+  // ── Offscreen silhouette canvas ───────────────────────
+  const off = document.createElement('canvas');
+  off.width = DW; off.height = DH;
+  const oc = off.getContext('2d');
+
+  // Simulate 3D rotation: squish X by cos(angle), offset centre
+  // This creates the flattening/widening as the shoe rotates —
+  // matching how the imports card automobile appears at angle
+  const cosA   = Math.cos(rotAngle);
+  const scaleX = Math.abs(cosA);           // 0=side-on, 1=full front
+  const flip   = cosA < 0 ? -1 : 1;       // mirror when past 90°
+  const isFront = scaleX < 0.15;          // near-orthogonal view
+
+  // Centre of shoe in canvas coords
+  const CX = DW * 0.50;
+  const CY = DH * 0.50;
+
+  // Shoe natural dimensions before squish
+  const SW = DW * 0.82;   // natural shoe width
+  const SH = DH * 0.78;   // natural shoe height
+
+  // Squished width
+  const sqW = SW * Math.max(0.12, scaleX);
+
+  oc.save();
+  oc.translate(CX, CY);
+  oc.scale(flip * (sqW / SW), 1);  // apply rotation squish
+  oc.translate(-CX, -CY);
+
+  const L = CX - SW / 2;
+  const T = CY - SH * 0.45;
+  const W = SW, H = SH;
+  const p = (rx, ry) => [L + rx * W, T + ry * H];
+
+  oc.fillStyle = '#000';
+
+  // ══════════════════════════════════════════════════════
+  // NIKE AIR FORCE ONE SILHOUETTE
+  // Key features: thick flat midsole, low-top collar,
+  // rounded wide toe box, tall squared heel counter
+  // ══════════════════════════════════════════════════════
+
+  // ── UPPER ──────────────────────────────────────────────
+  oc.beginPath();
+  // Start at heel/midsole junction
+  oc.moveTo(...p(0.03, 0.63));
+  // Bottom of upper — flat along midsole top toward toe
+  oc.bezierCurveTo(...p(0.25, 0.63), ...p(0.58, 0.62), ...p(0.82, 0.60));
+  // Approach to toe front
+  oc.bezierCurveTo(...p(0.91, 0.58), ...p(0.96, 0.55), ...p(0.97, 0.50));
+  // Toe front face — rounded, AF1 style (slightly bulbous)
+  oc.bezierCurveTo(...p(0.99, 0.46), ...p(0.98, 0.40), ...p(0.95, 0.36));
+  // Toe box top — wide, flat (AF1 signature flat toe box)
+  oc.bezierCurveTo(...p(0.89, 0.33), ...p(0.77, 0.31), ...p(0.62, 0.30));
+  // Vamp / lace saddle — very gentle slope
+  oc.bezierCurveTo(...p(0.50, 0.29), ...p(0.40, 0.29), ...p(0.30, 0.31));
+  // Throat / collar front lip
+  oc.bezierCurveTo(...p(0.25, 0.33), ...p(0.22, 0.37), ...p(0.21, 0.42));
+  // Collar notch bottom — shallow (low-top shoe)
+  oc.bezierCurveTo(...p(0.20, 0.47), ...p(0.20, 0.51), ...p(0.22, 0.53));
+  // Back of collar rising into heel counter
+  oc.bezierCurveTo(...p(0.16, 0.48), ...p(0.10, 0.38), ...p(0.06, 0.26));
+  // Heel counter — tall, nearly vertical (AF1 tall heel)
+  oc.bezierCurveTo(...p(0.04, 0.19), ...p(0.03, 0.12), ...p(0.03, 0.06));
+  // Heel tab nub at very top
+  oc.bezierCurveTo(...p(0.03, 0.03), ...p(0.06, 0.02), ...p(0.09, 0.04));
+  // Down the heel back to midsole
+  oc.bezierCurveTo(...p(0.07, 0.15), ...p(0.05, 0.38), ...p(0.03, 0.63));
+  oc.closePath();
+  oc.fill();
+
+  // ── MIDSOLE — the AF1's signature chunky flat sole ─────
+  oc.beginPath();
+  // Top of midsole (mirrors bottom of upper)
+  oc.moveTo(...p(0.03, 0.63));
+  oc.bezierCurveTo(...p(0.25, 0.63), ...p(0.58, 0.62), ...p(0.82, 0.60));
+  oc.bezierCurveTo(...p(0.91, 0.58), ...p(0.96, 0.55), ...p(0.97, 0.50));
+  // Toe spring — AF1 has minimal toe spring, very flat
+  oc.bezierCurveTo(...p(0.99, 0.57), ...p(1.00, 0.66), ...p(0.99, 0.74));
+  // Toe outsole bottom curve
+  oc.bezierCurveTo(...p(0.97, 0.80), ...p(0.90, 0.84), ...p(0.74, 0.86));
+  // Outsole bottom — nearly perfectly flat (AF1 signature)
+  oc.bezierCurveTo(...p(0.55, 0.88), ...p(0.30, 0.88), ...p(0.08, 0.87));
+  // Heel outsole bottom
+  oc.bezierCurveTo(...p(0.02, 0.86), ...p(-0.01, 0.80), ...p(-0.01, 0.72));
+  // Heel midsole rear — blocky/square
+  oc.bezierCurveTo(...p(-0.01, 0.67), ...p(0.01, 0.64), ...p(0.03, 0.63));
+  oc.closePath();
+  oc.fill();
+
+  // ── TONGUE — fills lace-channel opening ────────────────
+  oc.beginPath();
+  oc.moveTo(...p(0.21, 0.31));
+  oc.bezierCurveTo(...p(0.18, 0.24), ...p(0.17, 0.15), ...p(0.18, 0.07));
+  oc.bezierCurveTo(...p(0.20, 0.02), ...p(0.27, 0.00), ...p(0.34, 0.01));
+  oc.bezierCurveTo(...p(0.41, 0.03), ...p(0.43, 0.12), ...p(0.42, 0.22));
+  oc.bezierCurveTo(...p(0.39, 0.29), ...p(0.30, 0.33), ...p(0.21, 0.31));
+  oc.closePath();
+  oc.fill();
+
+  oc.restore();
+
+  // ── Convert to barcode strips ─────────────────────────
+  const pixData = oc.getImageData(0, 0, DW, DH).data;
+  const STRIP   = barW + gap;
+  const NS      = Math.floor(DW / STRIP);
+
+  destCtx.clearRect(0, 0, DW, DH);
+
+  // Background faint bars
+  if (bgBars) {
+    for (let s = 0; s < NS; s++) {
+      destCtx.fillStyle = `rgba(232,39,42,${bgOpacity})`;
+      destCtx.fillRect(s * STRIP, 0, barW, DH);
+    }
+  }
+
+  // Foreground shoe bars — scan every pixel row, not just centre
+  for (let s = 0; s < NS; s++) {
+    const xStart = s * STRIP;
+    let yMin = DH, yMax = 0, hit = false;
+
+    // Sample multiple x positions within this strip for accuracy
+    for (let dx = 0; dx < barW; dx++) {
+      const xi = xStart + dx;
+      if (xi >= DW) break;
+      for (let y = 0; y < DH; y++) {
+        if (pixData[(y * DW + xi) * 4 + 3] > 12) {
+          hit = true;
+          if (y < yMin) yMin = y;
+          if (y > yMax) yMax = y;
+        }
+      }
+    }
+
+    if (!hit || yMax - yMin < 1) continue;
+
+    const barH    = yMax - yMin;
+    const vCentre = (yMin + yMax) / (2 * DH);
+    const relH    = barH / DH;
+
+    // Alpha: tall bars = denser area = more opaque
+    const alpha = Math.min(0.95, 0.45 + relH * 0.55);
+
+    destCtx.fillStyle = barColor === '#E8272A'
+      ? (vCentre > 0.82 ? `rgba(200,15,15,${alpha})` : `rgba(232,39,42,${alpha})`)
+      : barColor;
+
+    destCtx.fillRect(xStart, yMin, barW, barH);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SHOE SECTION — homepage barcode render
+   Uses renderShoeBarcode() — white card bg + red bars.
+═══════════════════════════════════════════════════════════ */
+let _shoeRafId = null;
+let _shoeAngle = 0;
+let _shoeRunning = false;
+
+/* (drawRunningShoe removed — replaced by renderShoeBarcode) */
+
+
+function drawShoe() {
+  const canvas = document.getElementById('shoe-canvas');
+  if (!canvas) return;
+  const container = canvas.parentElement;
+  const CW = Math.min(container.clientWidth - 64, 560);
+  const CH = Math.round(CW * 0.52);
+  if (!CW || !CH) return;
+  canvas.width  = CW;
+  canvas.height = CH;
+
+  if (_shoeRunning) return; // already animating
+  _shoeRunning = true;
+
+  function shoeFrame() {
+    _shoeAngle += 0.016;
+    const c = document.getElementById('shoe-canvas');
+    if (!c) { _shoeRunning = false; return; }
+    const cont = c.parentElement;
+    const W = Math.min(cont.clientWidth - 64, 560);
+    const H = Math.round(W * 0.52);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    renderShoeBarcode(c.getContext('2d'), W, H, _shoeAngle, { bgBars: true, bgOpacity: 0.06 });
+    _shoeRafId = requestAnimationFrame(shoeFrame);
+  }
+  shoeFrame();
+}
+
+
+
+/* ═══════════════════════════════════════════════════════════
+   LOADER — rotating barcode shoe
+   Uses renderShoeBarcode() with continuous angle update.
+   White card bg, red bars — exact frame_0030 imports card.
+═══════════════════════════════════════════════════════════ */
+(function initLoader(){
+  const loader = document.getElementById('loader');
+  const canvas = document.getElementById('loader-canvas');
+  const fill   = document.getElementById('ld-fill');
+  const pctEl  = document.getElementById('ld-pct');
+  const srtEl  = document.getElementById('ld-srt');
+
+  /* ── SRT barcode letters (frame_0015) ─────────────────── */
+  ['S','R','T'].forEach((_, li) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'ld-srt-letter';
+    const heights = li===0 ? [.5,.9,1,.6,.4,.7,1,.5] :
+                    li===1 ? [1,.8,.6,.9,.5,.7,1,.6] :
+                             [.4,.8,1,.7,.5,1,.8,.4];
+    heights.forEach(h => {
+      const s = document.createElement('span');
+      s.style.height = (h * 14) + 'px';
+      wrap.appendChild(s);
+    });
+    srtEl.appendChild(wrap);
+  });
+
+  /* ── Canvas sizing (wait for layout) ──────────────────── */
+  function sizeCanvas() {
+    const wrap = document.getElementById('loader-canvas-wrap');
+    const W = wrap.offsetWidth  || 480;
+    const H = wrap.offsetHeight || 300;
+    if (canvas.width !== W || canvas.height !== H) {
+      canvas.width  = W;
+      canvas.height = H;
+    }
+    return { W, H };
+  }
+
+  /* ── Animation loop ────────────────────────────────────── */
+  let angle = 0, rafId = null;
+  const ctx = canvas.getContext('2d');
+
+  function frame() {
+    angle += 0.025; // smooth rotation
+    const { W, H } = sizeCanvas();
+    renderShoeBarcode(ctx, W, H, angle, { bgBars: true, bgOpacity: 0.04 });
+    rafId = requestAnimationFrame(frame);
+  }
+
+  /* ── Progress ──────────────────────────────────────────── */
+  let pct = 0;
+  const iv = setInterval(() => {
+    pct = Math.min(pct + Math.random() * 5 + 2, 94);
+    const r = Math.round(pct);
+    pctEl.textContent   = r + '%';
+    fill.style.width    = r + '%';
+  }, 55);
+
+  /* ── Start ─────────────────────────────────────────────── */
+  requestAnimationFrame(() => {
+    sizeCanvas();
+    loader.classList.add('loaded');
+    frame();
+  });
+
+  /* ── Finish ────────────────────────────────────────────── */
+  const done = () => {
+    clearInterval(iv);
+    pct = 100; pctEl.textContent = '100%'; fill.style.width = '100%';
+    setTimeout(() => {
+      cancelAnimationFrame(rafId);
+      loader.classList.add('gone');
+      setTimeout(() => {
+        loader.style.display = 'none';
+        document.getElementById('nav').classList.add('live');
+        document.body.classList.add('ready');
+        document.querySelectorAll('#page-home [data-r]').forEach((el, i) => {
+          setTimeout(() => el.classList.add('revealed'), 100 + i * 70);
+        });
+        initReveal();
+        drawRunner();
+        drawShoe();
+        populateBarcodes();
+        buildWipe();
+      }, 950);
+    }, 400);
+  };
+
+  Promise.all([
+    new Promise(r => setTimeout(r, 2400)),
+    document.fonts.ready
+  ]).then(done);
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   PAGE WIPE BUILD
+═══════════════════════════════════════════════════════════ */
+function buildWipe(){
+  const w = document.getElementById('wipe');
+  if (w.children.length) return;
+  for(let i=0;i<40;i++){
+    const b=document.createElement('div');
+    b.className='wipe-bar';
+    b.style.transitionDelay=(i*.006)+'s';
+    w.appendChild(b);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CURSOR
+═══════════════════════════════════════════════════════════ */
+const dot  = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx=-200,my=-200,rx=-200,ry=-200;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animCursor(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  dot.style.left=mx+'px'; dot.style.top=my+'px';
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('a,button,.crew-card,.feat-card,.ritual-card,.founder-card,.ds-cell,.testi-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+/* ═══════════════════════════════════════════════════════════
+   SCROLL PROGRESS
+═══════════════════════════════════════════════════════════ */
+const prog = document.getElementById('prog');
+window.addEventListener('scroll',()=>{
+  const s=window.scrollY, h=document.documentElement.scrollHeight-window.innerHeight;
+  prog.style.width=(h>0?s/h*100:0)+'%';
+},{passive:true});
+
+/* ═══════════════════════════════════════════════════════════
+   REVEAL SYSTEM
+═══════════════════════════════════════════════════════════ */
+let revObs;
+function initReveal(){
+  if(revObs) revObs.disconnect();
+  revObs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('revealed'); revObs.unobserve(e.target); }
+    });
+  },{threshold:.08, rootMargin:'0px 0px -32px 0px'});
+  document.querySelectorAll('.page.active [data-r]:not(.revealed)').forEach(el=>revObs.observe(el));
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NAV + PAGE ROUTING
+═══════════════════════════════════════════════════════════ */
+let curPage='home', wiping=false;
+const wipeEl = document.getElementById('wipe');
+
+function goTo(pageId){
+  if(wiping||pageId===curPage) return;
+  wiping=true;
+  wipeEl.classList.remove('out'); wipeEl.classList.add('in');
+  buzz();
+  setTimeout(()=>{
+    document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.classList.remove('anim');});
+    const page = document.getElementById('page-'+pageId);
+    page.classList.add('active');
+    curPage=pageId;
+    window.scrollTo({top:0,behavior:'instant'});
+    document.querySelectorAll('.nav-link').forEach(l=>l.classList.toggle('on',l.dataset.page===pageId));
+    requestAnimationFrame(()=>{
+      page.classList.add('anim');
+      initReveal(); populateBarcodes(); initCrewTabs();
+    });
+    setTimeout(()=>{
+      wipeEl.classList.remove('in'); wipeEl.classList.add('out');
+      setTimeout(()=>{ wipeEl.classList.remove('out'); wiping=false; },440);
+    },60);
+  },400);
+}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-page]');
+  if(el){ e.preventDefault(); goTo(el.dataset.page); document.getElementById('nav-links').classList.remove('open'); document.getElementById('burger').classList.remove('open'); }
+});
+
+/* ═══════════════════════════════════════════════════════════
+   NAV BURGER
+═══════════════════════════════════════════════════════════ */
+document.getElementById('burger').addEventListener('click',function(){
+  this.classList.toggle('open');
+  document.getElementById('nav-links').classList.toggle('open');
+});
+
+/* ═══════════════════════════════════════════════════════════
+   CREW TABS
+═══════════════════════════════════════════════════════════ */
+function initCrewTabs(){
+  document.querySelectorAll('.crew-tab').forEach(tab=>{
+    if(tab._done) return; tab._done=true;
+    tab.addEventListener('click',()=>{
+      document.querySelectorAll('.crew-tab').forEach(t=>t.classList.remove('on'));
+      document.querySelectorAll('.crew-panel').forEach(p=>p.classList.remove('on'));
+      tab.classList.add('on');
+      const panel=document.getElementById('crew-'+tab.dataset.crew);
+      if(panel) panel.classList.add('on');
+    });
+  });
+}
+initCrewTabs();
+
+/* ═══════════════════════════════════════════════════════════
+   SCARCITY BAR
+═══════════════════════════════════════════════════════════ */
+new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+},{threshold:.5}).observe(document.getElementById('scarcity-el'));
+
+/* ═══════════════════════════════════════════════════════════
+   COUNTER ANIMATION
+═══════════════════════════════════════════════════════════ */
+const cntObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const tgt=+e.target.dataset.count; if(!tgt) return;
+    cntObs.unobserve(e.target);
+    let s0=null;
+    const step=ts=>{
+      if(!s0)s0=ts;
+      const p=Math.min((ts-s0)/1100,1);
+      e.target.textContent=Math.round((1-Math.pow(1-p,3))*tgt);
+      if(p<1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>cntObs.observe(el));
+
+/* ═══════════════════════════════════════════════════════════
+   COUNTDOWN
+═══════════════════════════════════════════════════════════ */
+function nextSun(){
+  const off=5.5*3600000, n=new Date(Date.now()+off);
+  let d=(7-n.getUTCDay())%7;
+  if(n.getUTCDay()===0&&(n.getUTCHours()>6||(n.getUTCHours()===6&&n.getUTCMinutes()>0))) d=7;
+  const t=new Date(n); t.setUTCDate(n.getUTCDate()+d); t.setUTCHours(6,0,0,0);
+  return new Date(t-off);
+}
+const cdEls={d:document.getElementById('cd-d'),h:document.getElementById('cd-h'),m:document.getElementById('cd-m'),s:document.getElementById('cd-s')};
+let prevCD={};
+function tickCD(){
+  let diff=Math.max(0,nextSun()-Date.now());
+  const vals={d:String(Math.floor(diff/86400000)).padStart(2,'0'),h:String(Math.floor(diff%86400000/3600000)).padStart(2,'0'),m:String(Math.floor(diff%3600000/60000)).padStart(2,'0'),s:String(Math.floor(diff%60000/1000)).padStart(2,'0')};
+  Object.keys(vals).forEach(k=>{
+    if(vals[k]!==prevCD[k]&&cdEls[k]){
+      cdEls[k].classList.add('flip');
+      setTimeout(()=>{cdEls[k].textContent=vals[k];cdEls[k].classList.remove('flip');},90);
+    }
+  });
+  prevCD=vals;
+}
+tickCD(); setInterval(tickCD,1000);
+
+/* ═══════════════════════════════════════════════════════════
+   THIS SUNDAY RITUAL
+═══════════════════════════════════════════════════════════ */
+const RITUALS=[
+  {emoji:'☕',name:'Coffee & Talk',desc:'The default. Low cost, high connection. Where plans get made and friendships form.'},
+  {emoji:'🎵',name:'Run Rave',desc:'20 minutes of organised chaos with music and movement.'},
+  {emoji:'🧩',name:'Puzzle Session',desc:'Seated, tactile, conversation-generating. You\'ll end up talking to someone new.'},
+  {emoji:'🏺',name:'Pottery',desc:'Small group. Booked in advance. You leave with something you made.'},
+  {emoji:'🎨',name:'Paint & Sketch',desc:'Paper, pencils, no expectations. No skill required.'},
+  {emoji:'🧺',name:'Picnic',desc:'Everyone brings something. Nobody brings enough because they eat everyone else\'s.'},
+];
+(()=>{
+  const wk=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,1))/604800000);
+  const cur=RITUALS[wk%RITUALS.length], nxt=RITUALS[(wk+1)%RITUALS.length];
+  ['emoji','name','desc'].forEach(k=>{const el=document.getElementById('ts-'+k);if(el)el.textContent=cur[k];});
+  const nn=document.getElementById('ts-next-name'),nd=document.getElementById('ts-next-desc');
+  if(nn)nn.textContent=nxt.name;if(nd)nd.textContent=nxt.desc;
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   FAQ
+═══════════════════════════════════════════════════════════ */
+function faq(btn){
+  const body=btn.nextElementSibling, open=btn.classList.contains('open');
+  document.querySelectorAll('.faq-q.open').forEach(q=>{q.classList.remove('open');q.nextElementSibling.classList.remove('open');});
+  if(!open){btn.classList.add('open');body.classList.add('open');}
+  buzz();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   JOIN FORM
+═══════════════════════════════════════════════════════════ */
+function joinForm(e){
+  e.preventDefault();
+  const btn=e.target.querySelector('[type=submit]');
+  buzz();
+  btn.textContent='✓ Sent — Akshat will message you within 24h.';
+  btn.style.background='#00C896';
+  setTimeout(()=>{e.target.reset();btn.textContent='Get my spot details';btn.style.background='';goTo('home');},2500);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SOUND — Web Audio UI feedback
+═══════════════════════════════════════════════════════════ */
+let actx=null, sndOn=false;
+function getCtx(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx;}
+function tone(f,t,d,v){
+  if(!sndOn)return;
+  try{const c=getCtx(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=t;o.frequency.setValueAtTime(f,c.currentTime);g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(v,c.currentTime+.005);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.start(c.currentTime);o.stop(c.currentTime+d+.04);}catch(e){}
+}
+function buzz(){ tone(880,'sine',.09,.04); }
+['click','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(actx)actx.resume();},{passive:true}));
+const sndBtn=document.getElementById('snd');
+sndBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  sndOn=!sndOn;
+  sndBtn.classList.toggle('muted',!sndOn);
+  if(sndOn){getCtx().resume().then(()=>{[520,660,780].forEach((f,i)=>setTimeout(()=>tone(f,'sine',.16,.05),i*70));});}
+});
+
+/* Shoe canvas — animate when section enters viewport, pause when hidden */
+(()=>{
+  const el = document.getElementById('shoe-canvas');
+  if (!el) return;
+  new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        drawShoe();
+      } else {
+        // Pause animation when not visible
+        if(_shoeRafId){ cancelAnimationFrame(_shoeRafId); _shoeRafId=null; _shoeRunning=false; }
+      }
+    });
+  },{threshold:.05}).observe(el);
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   TICKER SPEED + VIEWPORT + PREVENT DOUBLE-TAP
+═══════════════════════════════════════════════════════════ */
+const tt=document.querySelector('.ticker-track');
+if(tt){tt.addEventListener('mouseenter',()=>tt.style.animationDuration='12s');tt.addEventListener('mouseleave',()=>tt.style.animationDuration='30s');}
+
+/* ═══════════════════════════════════════════════════════════
+   VIEWPORT HEIGHT
+═══════════════════════════════════════════════════════════ */
+function setVh(){document.documentElement.style.setProperty('--vh',(window.innerHeight*.01)+'px');}
+setVh();window.addEventListener('resize',()=>{setVh();drawRunner();if(_shoeRafId){cancelAnimationFrame(_shoeRafId);_shoeRafId=null;_shoeRunning=false;}drawShoe();},{ passive:true });
+
+/* Pause all canvas animations when tab is hidden (saves mobile battery) */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    if(_shoeRafId){ cancelAnimationFrame(_shoeRafId); _shoeRafId=null; _shoeRunning=false; }
+  } else {
+    drawShoe();
+    drawRunner();
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════
+   CLICK RIPPLE
+═══════════════════════════════════════════════════════════ */
+document.addEventListener('click',e=>{
+  const r=document.createElement('div');
+  r.style.cssText=`position:fixed;border-radius:50%;background:rgba(232,39,42,.14);width:0;height:0;left:${e.clientX}px;top:${e.clientY}px;transform:translate(-50%,-50%);pointer-events:none;z-index:9996;transition:width .45s,height .45s,opacity .45s`;
+  document.body.appendChild(r);
+  requestAnimationFrame(()=>{r.style.width='68px';r.style.height='68px';r.style.opacity='0';});
+  setTimeout(()=>r.remove(),500);
+});
+
+/* ═══════════════════════════════════════════════════════════
+   PREVENT DOUBLE-TAP ZOOM
+═══════════════════════════════════════════════════════════ */
+let lt=0;
+document.addEventListener('touchend',e=>{
+  const n=Date.now();
+  if(n-lt<300&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))e.preventDefault();
+  lt=n;
+},{passive:false});
+</script>
+
+<!-- ═══════════════════════════════════════════════════════
+     WHATSAPP CHATBOT WIDGET HTML
+══════════════════════════════════════════════════════════ -->
+<div id="wa-chat-overlay">
+  <div id="wa-chat-box">
+    <div class="wc-header">
+      <div class="wc-avatar">A</div>
+      <div>
+        <div class="wc-name">Akshat · Gyatt Run Club</div>
+        <div class="wc-status">● Online · replies instantly</div>
+      </div>
+      <button class="wc-close" id="wc-close-btn" aria-label="Close">✕</button>
+    </div>
+    <div id="wc-msgs"></div>
+    <div class="wc-qr-wrap" id="wc-qr"></div>
+    <div class="wc-input-row">
+      <input id="wc-input" type="text" placeholder="Type a message…" autocomplete="off">
+      <button id="wc-send" aria-label="Send">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   WHATSAPP CHATBOT — in-page assistant with registration flow
+   Intercepts all WA links, guides user through FAQ then opens
+   WhatsApp with pre-filled personalised message.
+═══════════════════════════════════════════════════════════ */
+(function(){
+  const overlay = document.getElementById('wa-chat-overlay');
+  const msgs    = document.getElementById('wc-msgs');
+  const qrWrap  = document.getElementById('wc-qr');
+  const input   = document.getElementById('wc-input');
+  const sendBtn = document.getElementById('wc-send');
+  const closeBtn= document.getElementById('wc-close-btn');
+
+  let state = { step:'menu', name:'', phone:'', crew:'' };
+  let typingTimer = null;
+
+  // ── Open / close ──────────────────────────────────────
+  function openChat() {
+    overlay.classList.add('open');
+    if (msgs.children.length === 0) startFlow();
+    setTimeout(()=>msgs.scrollTo(0,msgs.scrollHeight),80);
+  }
+  function closeChat() { overlay.classList.remove('open'); }
+  closeBtn.addEventListener('click', closeChat);
+  overlay.addEventListener('click', e=>{ if(e.target===overlay) closeChat(); });
+
+  // ── Intercept ALL WhatsApp links ──────────────────────
+  document.addEventListener('click', e=>{
+    const el = e.target.closest('a[href*="wa.me"],#float-wa');
+    if (!el) return;
+    e.preventDefault();
+    openChat();
+  }, true);
+
+  // ── Message helpers ───────────────────────────────────
+  function addMsg(text, type='bot', delay=0) {
+    return new Promise(resolve=>{
+      setTimeout(()=>{
+        const d = document.createElement('div');
+        d.className = 'wc-msg ' + type;
+        d.innerHTML = text;
+        msgs.appendChild(d);
+        msgs.scrollTo(0, msgs.scrollHeight);
+        resolve();
+      }, delay);
+    });
+  }
+
+  function showTyping(ms=1200) {
+    return new Promise(resolve=>{
+      const d = document.createElement('div');
+      d.className = 'wc-msg typing';
+      d.innerHTML = '<div class="wc-dots"><span></span><span></span><span></span></div>';
+      d.id = 'wc-typing';
+      msgs.appendChild(d);
+      msgs.scrollTo(0, msgs.scrollHeight);
+      setTimeout(()=>{ const t=document.getElementById('wc-typing'); if(t) t.remove(); resolve(); }, ms);
+    });
+  }
+
+  function setQR(items) {
+    qrWrap.innerHTML = '';
+    items.forEach(item=>{
+      const b = document.createElement('button');
+      b.className='wc-qr'; b.textContent=item.label;
+      b.addEventListener('click', ()=>handleQR(item));
+      qrWrap.appendChild(b);
+    });
+  }
+  function clearQR(){ qrWrap.innerHTML=''; }
+
+  // ── Main flow ─────────────────────────────────────────
+  async function startFlow() {
+    await showTyping(900);
+    await addMsg("Hey! 👋 I'm Akshat. Welcome to <strong>Gyatt Run Club</strong> — Faridabad's Sunday run community.");
+    await showTyping(700);
+    await addMsg("How can I help you today?");
+    showMenu();
+  }
+
+  function showMenu() {
+    state.step = 'menu';
+    setQR([
+      { label:'📅 When & where?',    action:'where'   },
+      { label:'💸 Is it free?',       action:'cost'    },
+      { label:'🏃 I\'m a beginner',  action:'beginner'},
+      { label:'👟 What to bring?',   action:'bring'   },
+      { label:'🤝 Join the club →',  action:'join'    },
+    ]);
+  }
+
+  async function handleQR(item) {
+    clearQR();
+    await addMsg(item.label, 'user');
+    if (item.action === 'where') {
+      await showTyping(900);
+      await addMsg("Every <strong>Sunday at 6:00 AM sharp</strong>. 📍 Meeting point is <strong>Sector 12 Park, Faridabad</strong>. Akshat sends the exact pin on Saturday night to all confirmed members.");
+      await showTyping(600);
+      await addMsg("Rain or shine, every single Sunday. The run is 40 minutes. The post-run ritual runs another 60–90 mins.");
+      showMenu();
+    } else if (item.action === 'cost') {
+      await showTyping(900);
+      await addMsg("Your <strong>first 10 runs are completely free</strong>. Zero rupees. No card required. No catch.");
+      await showTyping(600);
+      await addMsg("After that, there's a small contribution to cover ritual costs (pottery, coffee etc.) — but we'll talk about that only after you've been 10 times. 😄");
+      showMenu();
+    } else if (item.action === 'beginner') {
+      await showTyping(1000);
+      await addMsg("Perfect place for you. We have <strong>3 pace crews</strong>:");
+      await showTyping(700);
+      await addMsg("🌊 <strong>Chill Crew</strong> — walk + light jog, zero pressure. Your crew leader stays with you the whole time.<br><br>🔥 <strong>Steady Crew</strong> — conversational pace. Most people are here.<br><br>⚡ <strong>Push Crew</strong> — for those who want to work.");
+      await showTyping(500);
+      await addMsg("There is <strong>one unbreakable rule</strong>: nobody finishes alone. You'll always have someone with you. 🙌");
+      showMenu();
+    } else if (item.action === 'bring') {
+      await showTyping(800);
+      await addMsg("Genuinely simple list:<br><br>✅ Shoes you can move in<br>✅ Clothes you can sweat in<br>✅ A water bottle<br><br>That's it. No GPS watch, no special gear, no new kit required.");
+      showMenu();
+    } else if (item.action === 'join') {
+      await startRegistration();
+    } else if (item.action === 'submit') {
+      await submitRegistration();
+    }
+  }
+
+  // ── Registration flow ──────────────────────────────────
+  async function startRegistration() {
+    state.step = 'register';
+    await showTyping(800);
+    await addMsg("Amazing! Let me grab a few quick details and I'll get you sorted. 🙌");
+    await showTyping(500);
+    showRegForm();
+  }
+
+  function showRegForm() {
+    clearQR();
+    // Inject form as a bot message
+    const d = document.createElement('div');
+    d.className = 'wc-msg bot';
+    d.style.maxWidth = '100%';
+    d.style.width = '100%';
+    d.innerHTML = `
+      <div class="wc-form-row"><label>Your first name</label><input id="wc-fn" type="text" placeholder="e.g. Priya" autocomplete="given-name"></div>
+      <div class="wc-form-row"><label>WhatsApp number</label><input id="wc-ph" type="tel" placeholder="+91 98765 43210" autocomplete="tel"></div>
+      <div class="wc-form-row"><label>Which crew sounds right?</label>
+        <select id="wc-crew">
+          <option value="">Pick one →</option>
+          <option value="Chill Crew">🌊 Chill Crew — walk + light jog</option>
+          <option value="Steady Crew">🔥 Steady Crew — conversational pace</option>
+          <option value="Push Crew">⚡ Push Crew — bring it on</option>
+          <option value="Not sure yet">🤔 Not sure yet — I'll decide on the day</option>
+        </select>
+      </div>
+      <button class="wc-form-submit" id="wc-reg-submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Send to Akshat on WhatsApp
+      </button>`;
+    msgs.appendChild(d);
+    msgs.scrollTo(0, msgs.scrollHeight);
+    document.getElementById('wc-reg-submit').addEventListener('click', submitRegistration);
+  }
+
+  // ── Formspree — free email notifications on every signup ─
+  // 3-step setup: formspree.io → New Form → copy ID below
+  // e.g. if your form URL is formspree.io/f/xpwzgkrd → put 'xpwzgkrd'
+  const FORMSPREE_ID = 'xyknvyyn';
+
+  async function submitRegistration() {
+    const nameEl  = document.getElementById('wc-fn');
+    const phoneEl = document.getElementById('wc-ph');
+    const crewEl  = document.getElementById('wc-crew');
+    if (!nameEl || !phoneEl || !crewEl) return;
+    const name  = nameEl.value.trim();
+    const phone = phoneEl.value.trim();
+    const crew  = crewEl.value;
+    if (!name) { nameEl.focus(); return; }
+    if (!crew) { crewEl.focus(); return; }
+    state.name = name; state.phone = phone; state.crew = crew;
+    clearQR();
+    await addMsg(`${name} · ${crew}${phone ? ' · '+phone : ''}`, 'user');
+    await showTyping(1000);
+    await addMsg(`Perfect ${name}! I'm opening WhatsApp now — your message is pre-filled. Hit send and I'll personally reply within a few hours with everything you need for this Sunday. 🎉`);
+    await showTyping(400);
+    // ── Send to Formspree → emails runwithgyatt@gmail.com ─
+    if (FORMSPREE_ID && FORMSPREE_ID !== 'YOUR_FORM_ID') {
+      try {
+        await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: `🏃 New signup — ${name} (${crew})`,
+            name,
+            phone: phone || '—',
+            crew,
+            source: 'Gyatt Run Club Website Chatbot',
+            timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+          })
+        });
+      } catch(e) { /* silent — don't block WhatsApp redirect */ }
+    }
+    const msg = encodeURIComponent(
+      `Hi Akshat! I'd like to join Gyatt Run Club.\n\nName: ${name}\nCrew preference: ${crew}${phone ? '\nMy number: '+phone : ''}\n\nLooking forward to Sunday! 🏃`
+    );
+    setTimeout(()=>{
+      window.open(`https://wa.me/919520864301?text=${msg}`, '_blank');
+      closeChat();
+    }, 1400);
+  }
+
+  // ── Free-text input ───────────────────────────────────
+  async function handleText(text) {
+    if (!text.trim()) return;
+    input.value = '';
+    await addMsg(text, 'user');
+    const t = text.toLowerCase();
+    if (t.includes('join') || t.includes('sign') || t.includes('register') || t.includes('spot')) {
+      await startRegistration();
+    } else if (t.includes('when') || t.includes('time') || t.includes('where') || t.includes('location')) {
+      await handleQR({ label:'📅 When & where?', action:'where' });
+    } else if (t.includes('free') || t.includes('cost') || t.includes('fee') || t.includes('price') || t.includes('money')) {
+      await handleQR({ label:'💸 Is it free?', action:'cost' });
+    } else if (t.includes('beginner') || t.includes('slow') || t.includes('new') || t.includes('first')) {
+      await handleQR({ label:'🏃 I\'m a beginner', action:'beginner' });
+    } else if (t.includes('bring') || t.includes('wear') || t.includes('gear') || t.includes('shoes')) {
+      await handleQR({ label:'👟 What to bring?', action:'bring' });
+    } else {
+      await showTyping(800);
+      await addMsg("I'll pass that to Akshat directly! For the fastest reply, tap 'Join the club' and he'll answer everything personally. 👇");
+      showMenu();
+    }
+  }
+
+  sendBtn.addEventListener('click', ()=>handleText(input.value));
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') handleText(input.value); });
+})();
+</script>
+</body>
+</html>
